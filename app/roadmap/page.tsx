@@ -156,9 +156,9 @@ const roadmaps: Record<
         step: "1-modul",
         name: "Python asoslari va muhit",
         lesson:
-          "O‘zgaruvchilar, shartlar va funksiyalar dasturning poydevoridir. Avval kichik funksiyani alohida tekshirib olish keyinchalik kattaroq dasturdagi xatolarni tez topishga yordam beradi.",
+          "O‘zgaruvchilar, shartlar (`if/else`), ro‘yxatlar va funksiyalar (`def`) har qanday Python dasturining asosidir. Kichik funksiyani alohida yozib tekshirib olish keyinchalik kattaroq ilovadagi xatolarni tez topishga yordam beradi.",
         practiceExercise:
-          "Foydalanuvchi ismi va darajasini qabul qilib, matn qaytaradigan funksiya yozing va uni 2 xil qiymat bilan chaqirib ko‘ring.",
+          "Ism va darajani qabul qilib, mos matn qaytaradigan `greet_learner(name, level)` funksiyasini yozing va uni 3 xil qiymat (`beginner`, `basics`, `builder`) bilan sinab ko‘ring.",
         task: "O‘zgaruvchilar, ro‘yxatlar, shartlar va funksiyalar bilan mashq qiling.",
         exerciseTip:
           "Avval kichik funksiyalar yozib, ularni alohida sinab ko‘ring — keyin ularni bitta dasturga birlashtiring.",
@@ -181,9 +181,9 @@ const roadmaps: Record<
         step: "2-modul",
         name: "Ma’lumotlar va fayllar bilan ishlash",
         lesson:
-          "Dasturlar ko‘pincha matn yoki JSON ko‘rinishidagi ma’lumot bilan ishlaydi. Fayl o‘qish-yozishda ma’lumot tuzilmasi aniq bo‘lsa, dastur barqaror ishlaydi.",
+          "Amaliy skriptlar ko‘pincha `.txt` yoki `.json` fayllardagi ma’lumotlarni o‘qiydi, o‘zgartiradi va qayta saqlaydi. Fayl strukturasini tartibli tutish va UTF-8 kodlashni ishlatish matn buzilmasligini ta’minlaydi.",
         practiceExercise:
-          "Kichik JSON fayl yarating, uni Python’da o‘qib ekranga chiqaring va yangi element qo‘shib qayta saqlang.",
+          "3 ta qisqa eslatma yoki vazifadan iborat `tasks.json` fayl yarating, uni Python orqali o‘qing, yangi vazifa qo‘shing va faylga qayta yozib qo‘ying.",
         task: "Matn va JSON ma’lumotlarni o‘qish hamda qayta ishlash skripti yozing.",
         exerciseTip:
           "Fayl o‘qish va yozishda xatolar yuz bermasligi uchun UTF-8 kodlash va sodda strukturalardan boshlang.",
@@ -206,9 +206,9 @@ const roadmaps: Record<
         step: "3-modul",
         name: "AI API’ga ulanish",
         lesson:
-          "Ilovani AI modelga ulashda maxfiy kalitni (API key) muhit o‘zgaruvchisi orqali olish va tarmoq yoki javob xatolarini inobatga olish muhim xavfsizlik qoidasidir.",
+          "Python dasturini AI modelga ulashda API kalitni muhit o‘zgaruvchisidan (`os.getenv` yoki `.env`) olish, kiruvchi matn bo‘sh emasligini tekshirish va javob kelmasa xatoni chiroyli qayta ishlash muhim.",
         practiceExercise:
-          "Muhit o‘zgaruvchisidan kalit o‘qiydigan va oddiy savol yuborib, javobni ekranga chiqaradigan minimal skript tuzilmasini sinang.",
+          "Foydalanuvchidan qisqa savol oladigan, kalit bor-yo‘qligini tekshiradigan va AI javobini ekranga chiqaradigan kichik skript skeletini yozib, bo‘sh matn yuborilganda nima bo‘lishini sinang.",
         task: "Kod ichidan matn yuborib, javobni ekranga chiqaradigan dastur tuzing.",
         exerciseTip:
           "API kalitni kod ichida qoldirmang, muhit o‘zgaruvchisi (env) orqali o‘qing va javob kelmasa xatoni chiroyli ushlang.",
@@ -231,9 +231,9 @@ const roadmaps: Record<
         step: "4-modul",
         name: "Yakuniy mini-loyiha",
         lesson:
-          "Kichik loyihani ham eng sodda ishlaydigan ko‘rinishda boshlang: bitta kirish va bitta aniq natija ishlagach, keyin qo‘shimcha imkoniyatlar qo‘shing.",
+          "Yangi AI ilovani bir urinishda katta tizim qilib qurish o‘rniga, avval bitta aniq vazifani (masalan, matnni 3 bandda xulosalash) bajaradigan eng sodda ishlaydigan versiyani yig‘ing, keyin foydalanuvchi qulayligini qo‘shing.",
         practiceExercise:
-          "Bitta matnni qabul qilib, uni xulosalaydigan yoki kalit nuqtalarini chiqaradigan kichik skript/ilova rejasini va asosiy kodini yig‘ing.",
+          "Matn kiritilganda qisqa xulosa chiqaradigan kichik loyiha uchun 3–4 bosqichli reja tuzing va asosiy kirish-chiqish funksiyasini yozib ko‘ring.",
         task: "Savol-javob yoki matn tahlil qiluvchi kichik veb/konsol ilova yarating.",
         exerciseTip:
           "Avval eng sodda ishlaydigan versiyani qiling (1 ta input va 1 ta javob), keyin yaxshilashga o‘ting.",
@@ -263,9 +263,9 @@ const roadmaps: Record<
         step: "1-modul",
         name: "Avtomatlashtirish mantiqi va triggerlar",
         lesson:
-          "Har bir avtomatlashtirish zanjiri boshlanish nuqtasiga — triggerga (masalan, yangi xabar yoki forma kelishi) va aniq ketma-ket bosqichlarga tayanadi.",
+          "Har bir avtomatlashtirish oqimi boshlanish nuqtasiga — triggerga (masalan, yangi xabar, so‘rov yoki belgilangan vaqt) va aniq ketma-ket bosqichlarga tayanadi. Qadamlar aniq bo‘lsa, jarayonni boshqarish va tekshirish oson bo‘ladi.",
         practiceExercise:
-          "Kundalik takrorlanadigan 1 ta holat uchun trigger, kirish ma’lumoti, AI bosqichi va yakuniy natijani 4 qatorli sxema ko‘rinishida yozing.",
+          "Kundalik takrorlanadigan 1 ta jarayonni oling va uni «Trigger -> Kiruvchi ma’lumot -> AI ishlovi -> Natija» ko‘rinishida 4 bosqichli sxema qilib yozing.",
         task: "Qaysi jarayon qachon va qanday ishga tushishini sxema qilib chizing.",
         exerciseTip:
           "Har bir avtomatlashtirishni «Agar [hodisa] bo‘lsa -> [ma’lumotni ol] -> [AI ishlasin] -> [natijani yubor]» ko‘rinishida yozing.",
@@ -287,9 +287,9 @@ const roadmaps: Record<
         step: "2-modul",
         name: "Ma’lumot oqimi va filtrlash",
         lesson:
-          "Kiruvchi ma’lumotni oldindan tozalash va keraksiz yoki bo‘sh qismlarni filtrlash keyingi bosqichlarning aniq va tejamkor ishlashiga yordam beradi.",
+          "Avtomatlashtirilgan oqimga keladigan ma’lumotlar doim ham toza yoki foydali bo‘lavermaydi. Bo‘sh xabarlar, ortiqcha belgilar yoki keraksiz yozuvlarni oldindan filtrlash keyingi bosqichlarning aniq va barqaror ishlashini ta’minlaydi.",
         practiceExercise:
-          "5 ta namuna xabar (bo‘sh matn, qisqa belgi, foydali savol, uzun murojaat, takroriy xabar) tuzib, qaysilarini o‘tkazib, qaysilarini filtrlash kerakligini belgilang.",
+          "5 ta namuna xabar (bo‘sh matn, faqat belgi, foydali savol, uzun murojaat, takroriy xabar) tuzib, qaysilarini o‘tkazib, qaysilarini filtrlash kerakligini belgilang.",
         task: "Kiruvchi ma’lumotni tozalash va kerakli qismini ajratish qoidasini tuzing.",
         exerciseTip:
           "Bo‘sh yoki keraksiz ma’lumotlarni oldindan filtrlash ortiqcha ishlov va xatolarni kamaytiradi.",
@@ -312,9 +312,9 @@ const roadmaps: Record<
         step: "3-modul",
         name: "AI bosqichini jarayonga qo‘shish",
         lesson:
-          "Avtomatlashtirilgan oqim ichida AI’dan aniq vazifa (masalan, tasniflash yoki qisqa xulosa) so‘ralganda, javob formatini oldindan belgilash natijani qayta ishlashni osonlashtiradi.",
+          "Oqim ichida AI’dan aniq vazifa (masalan, murojaat turini aniqlash yoki qisqa javob tayyorlash) so‘ralganda, chiqish formatini oldindan belgilash natijani keyingi bosqichda yoki odam o‘qiganda tushunarli qiladi.",
         practiceExercise:
-          "3 xil murojaat matni bilan promptni sinab ko‘ring va javob har safar bir xil tuzilmada chiqayotganini tekshiring.",
+          "3 xil foydalanuvchi murojaati bilan promptni sinab ko‘ring va javob har safar bir xil tuzilmada (masalan, Toifa + Qisqa javob) chiqayotganini tekshiring.",
         task: "Xabar yoki ma’lumotni avtomatik tasniflash va javob tayyorlashni ulang.",
         exerciseTip:
           "AI javobi qat’iy formatda (masalan, kategoriya + qisqa javob) chiqishi uchun aniq ko‘rsatma bering.",
@@ -337,7 +337,7 @@ const roadmaps: Record<
         step: "4-modul",
         name: "Yakuniy mini-loyiha",
         lesson:
-          "Tayyor ssenariyni bir nechta sinov holatida (oddiy holat, uzun matn yoki bo‘sh/noto‘g‘ri kirish) tekshirib ko‘rish jarayonning ishonchliligini oshiradi.",
+          "Tayyor ssenariyni bir nechta sinov holatida (oddiy holat, uzun matn yoki bo‘sh/noto‘g‘ri kirish) tekshirib ko‘rish jarayonning ishonchliligini oshiradi va real ishga tushirishdan oldin kutilmagan xatolarni ko‘rsatadi.",
         practiceExercise:
           "Ssenariy uchun 3 ta test holatini yozing va har birida kutilgan natija bilan haqiqiy natijani solishtiring.",
         task: "Bir boshdan oxirigacha ishlaydigan oddiy avtomatlashtirish ssenariysini sinang.",
