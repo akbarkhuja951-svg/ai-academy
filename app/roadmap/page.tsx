@@ -7,12 +7,21 @@ import Link from "next/link";
 type GoalKey = "ai-basics" | "python-ai" | "automation";
 type LevelKey = "beginner" | "basics" | "builder";
 
+type QuizItem = {
+  question: string;
+  options: string[];
+  correctIndex: number;
+  explanation: string;
+};
+
 type ModuleItem = {
   step: string;
   name: string;
+  lesson: string;
   task: string;
-  tutorTip: string;
+  exerciseTip: string;
   samplePrompt: string;
+  quiz: QuizItem;
 };
 
 const STORAGE_KEY = "ai_academy_assessment_v1";
@@ -40,38 +49,94 @@ const roadmaps: Record<
       {
         step: "1-modul",
         name: "AI qanday ishlaydi va asosiy tushunchalar",
+        lesson:
+          "Til modellari matndagi ehtimollik asosida javob shakllantiradi. Ular tezkor qoralama va fikr berishda juda kuchli, lekin muhim faktlar, sana va raqamlarni tekshirish har doim foydalanuvchining zimmasida bo‘ladi.",
         task: "AI model imkoniyatlari va cheklovlarini amalda solishtiring.",
-        tutorTip:
-          "AI javobini tayyor haqiqat emas, balki tez tayyorlanadigan qoralama deb ko‘ring va faktlarni tekshiring.",
+        exerciseTip:
+          "AI javobini tayyor haqiqat emas, balki tez tayyorlanadigan qoralama deb ko‘ring va muhim faktlarni albatta tekshiring.",
         samplePrompt:
           "Menga sun'iy intellektning 3 ta kuchli tomoni va 3 ta cheklovini oddiy kundalik misollar bilan tushuntirib ber. Har birini 2 gapdan oshirma.",
+        quiz: {
+          question:
+            "AI bergan muhim fakt yoki sanani ishlatishdan oldin nima qilish eng to‘g‘ri?",
+          options: [
+            "Darhol ishonchli manba sifatida to‘g‘ridan-to‘g‘ri ishlatish",
+            "Asl manba yoki ishonchli ma’lumot bilan tekshirib ko‘rish",
+            "Savolni faqat boshqa rangda qayta yozish",
+          ],
+          correctIndex: 1,
+          explanation:
+            "To‘g‘ri! Modellarda xato yoki taxmin ehtimoli bo‘lishi mumkin, shuning uchun muhim ma’lumotlarni tekshirish muhim.",
+        },
       },
       {
         step: "2-modul",
         name: "Aniq va natijador prompt yozish",
+        lesson:
+          "Yaxshi promptda uchta asosiy tayanch bo‘ladi: kim bo‘lib javob berish (rol), vaziyat (kontekst) va javob ko‘rinishi (jadval, ro‘yxat, qisqa matn). Noaniq savol noaniq javobga olib keladi.",
         task: "Rol, kontekst va format berib 5 ta amaliy prompt tayyorlang.",
-        tutorTip:
-          "Promptda kim bo‘lib javob berishini (rol), vaziyatni (kontekst) va javob ko‘rinishini (jadval, ro‘yxat, qisqa matn) aniq ayting.",
+        exerciseTip:
+          "Promptda rol, vaziyat va javob formatini (jadval, ro‘yxat, qisqa matn) aniq ayting.",
         samplePrompt:
           "Sen o‘quv metodisti bo‘lib ishlagin. Men o‘rganish jadvali tuzmoqchiman. 1 haftalik sodda o‘quv rejasini jadval ko‘rinishida yozib ber.",
+        quiz: {
+          question:
+            "Qaysi prompt natijani aniq va foydaliroq qiladi?",
+          options: [
+            "«Menga yordam ber»",
+            "«Sen o‘quv metodistisan; 1 haftalik o‘rganish rejasini jadval ko‘rinishida, har kuni 45 daqiqaga mo‘ljallab yoz»",
+            "«Batafsilroq qilib hammasini ayt»",
+          ],
+          correctIndex: 1,
+          explanation:
+            "To‘g‘ri! Rol, vaqt chegarasi va javob formati aniq ko‘rsatilganda natija ancha aniq chiqadi.",
+        },
       },
       {
         step: "3-modul",
         name: "Tahlil, xulosa va ish oqimlari",
+        lesson:
+          "Katta matn yoki ko‘p ma’lumotni biryo‘la tashlash o‘rniga jarayonni bo‘laklash samaraliroq: avval asosiy g‘oyalarni ajratib oling, keyin ularni amaliy qadamlar yoki jadvalga aylantiring.",
         task: "Katta matn yoki jadvalni qisqartirish va reja tuzish mashqini bajaring.",
-        tutorTip:
-          "Katta ma'lumotni biryo‘la tashlash o‘rniga avval asosiy g‘oyalarni ajratib oling, keyin harakat rejasiga aylantiring.",
+        exerciseTip:
+          "Katta ma’lumotni biryo‘la tashlash o‘rniga avval asosiy g‘oyalarni ajratib oling, keyin harakat rejasiga aylantiring.",
         samplePrompt:
           "Quyidagi matndan 5 ta eng muhim fikrni ajratib ol va ularga asoslanib bugun bajarish mumkin bo‘lgan 3 ta aniq qadam yoz: [matnni shu yerga qo‘ying]",
+        quiz: {
+          question:
+            "Katta matn bilan ishlashda qanday ketma-ketlik samaraliroq?",
+          options: [
+            "Avval asosiy g‘oyalarni ajratish, keyin ulardan amaliy reja tuzish",
+            "Matnni umuman o‘qimasdan faqat tasodifiy jumlani olish",
+            "Barcha gaplarni bir xil uzunlikda qayta yozishni so‘rash",
+          ],
+          correctIndex: 0,
+          explanation:
+            "To‘g‘ri! Bosqichma-bosqich tahlil va xulosa olish muhim fikrlarning yo‘qolmasligini ta’minlaydi.",
+        },
       },
       {
         step: "4-modul",
         name: "Yakuniy amaliy mini-loyiha",
+        lesson:
+          "Haqiqiy natija bir martalik urinishda emas, balki har hafta takror ishlatish mumkin bo‘lgan tayyor shablon va ish oqimida ko‘rinadi. Qoidani bir marta aniqlang va natijani sinab ko‘ring.",
         task: "O‘z kundalik yoki o‘quv ishingiz uchun tayyor AI ish oqimi yarating.",
-        tutorTip:
+        exerciseTip:
           "Bir marta ishlaydigan prompt emas, balki har hafta qayta ishlata oladigan tayyor shablon yarating.",
         samplePrompt:
           "Mening haftalik vazifalarimni tartiblash uchun yordamchi bo‘l. Men senga vazifalar ro‘yxatini yuboraman, sen ularni muhimlik bo‘yicha 3 guruhga bo‘lib, bugungi 1-navbatdagi ishni ko‘rsat.",
+        quiz: {
+          question:
+            "Mini-loyihani yakunlashning eng yaxshi mezoni nima?",
+          options: [
+            "Faqat bir marta sinab, keyin unutish",
+            "O‘zingizning real vazifangizda ishlaydigan va qayta qo‘llash mumkin bo‘lgan shablon hosil qilish",
+            "Imkon qadar uzun matn yozish",
+          ],
+          correctIndex: 1,
+          explanation:
+            "To‘g‘ri! Real vazifada sinab ko‘rilgan va qayta ishlatish mumkin bo‘lgan shablon amaliy qiymat beradi.",
+        },
       },
     ],
   },
@@ -83,38 +148,94 @@ const roadmaps: Record<
       {
         step: "1-modul",
         name: "Python asoslari va muhit",
+        lesson:
+          "O‘zgaruvchilar, shartlar va funksiyalar dasturning poydevoridir. Avval kichik funksiyani alohida tekshirib olish keyinchalik kattaroq dasturdagi xatolarni tez topishga yordam beradi.",
         task: "O‘zgaruvchilar, ro‘yxatlar, shartlar va funksiyalar bilan mashq qiling.",
-        tutorTip:
+        exerciseTip:
           "Avval kichik funksiyalar yozib, ularni alohida sinab ko‘ring — keyin ularni bitta dasturga birlashtiring.",
         samplePrompt:
           "Menga Python’da foydalanuvchi ismini va darajasini qabul qilib, unga mos salomlashuv qaytaradigan sodda funksiya yozib ber va har bir qatorini izohla.",
+        quiz: {
+          question:
+            "Nima uchun dasturni kichik funksiyalarga bo‘lib yozish foydali?",
+          options: [
+            "Har bir bo‘lakni alohida sinash va xatoni topish oson bo‘ladi",
+            "Kod faqat uzunroq ko‘rinishi uchun",
+            "Funksiyalar dasturni avtomatik tarjima qiladi",
+          ],
+          correctIndex: 0,
+          explanation:
+            "To‘g‘ri! Kichik funksiyalar kodni o‘qish, tekshirish va qayta ishlatishni ancha osonlashtiradi.",
+        },
       },
       {
         step: "2-modul",
         name: "Ma’lumotlar va fayllar bilan ishlash",
+        lesson:
+          "Dasturlar ko‘pincha matn yoki JSON ko‘rinishidagi ma’lumot bilan ishlaydi. Fayl o‘qish-yozishda ma’lumot tuzilmasi aniq bo‘lsa, dastur barqaror ishlaydi.",
         task: "Matn va JSON ma’lumotlarni o‘qish hamda qayta ishlash skripti yozing.",
-        tutorTip:
+        exerciseTip:
           "Fayl o‘qish va yozishda xatolar yuz bermasligi uchun UTF-8 kodlash va sodda strukturalardan boshlang.",
         samplePrompt:
           "Python’da oddiy JSON ro‘yxatni o‘qib, ichidagi elementlarni ekranga chiqaradigan va yangi yozuv qo‘shadigan qisqa namuna kod yoz.",
+        quiz: {
+          question:
+            "Matnli fayllar bilan ishlashda UTF-8 kodlash nima uchun tavsiya etiladi?",
+          options: [
+            "Har xil tillardagi harflar (jumladan o‘zbekcha belgilar) buzilmasligi uchun",
+            "Faylni avtomatik o‘chirish uchun",
+            "Faqat raqamlarni saqlash uchun",
+          ],
+          correctIndex: 0,
+          explanation:
+            "To‘g‘ri! UTF-8 turli alifbodagi harflarning to‘g‘ri saqlanishi va o‘qilishini ta’minlaydi.",
+        },
       },
       {
         step: "3-modul",
         name: "AI API’ga ulanish",
+        lesson:
+          "Ilovani AI modelga ulashda maxfiy kalitni (API key) muhit o‘zgaruvchisi orqali olish va tarmoq yoki javob xatolarini inobatga olish muhim xavfsizlik qoidasidir.",
         task: "Kod ichidan matn yuborib, javobni ekranga chiqaradigan dastur tuzing.",
-        tutorTip:
+        exerciseTip:
           "API kalitni kod ichida qoldirmang, muhit o‘zgaruvchisi (env) orqali o‘qing va javob kelmasa xatoni chiroyli ushlang.",
         samplePrompt:
           "Python’da foydalanuvchidan savol olib, uni AI modelga yuboradigan va qisqa javobni terminalga chiqaradigan minimal skript tuzilmasini tushuntir.",
+        quiz: {
+          question:
+            "API kalitni to‘g‘ridan-to‘g‘ri kod ichiga yozib qo‘yish nima uchun tavsiya etilmaydi?",
+          options: [
+            "Kod boshqalarga ko‘ringanda yoki GitHub’ga tushganda kalit oshkor bo‘lib qolishi mumkin",
+            "Python faqat bitta kalitni taniydi",
+            "Kalit kodni sekinlashtiradi",
+          ],
+          correctIndex: 0,
+          explanation:
+            "To‘g‘ri! Maxfiy kalitlarni muhit o‘zgaruvchilarida saqlash xavfsizlikni ta’minlaydi.",
+        },
       },
       {
         step: "4-modul",
         name: "Yakuniy mini-loyiha",
+        lesson:
+          "Kichik loyihani ham eng sodda ishlaydigan ko‘rinishda boshlang: bitta kirish va bitta aniq natija ishlagach, keyin qo‘shimcha imkoniyatlar qo‘shing.",
         task: "Savol-javob yoki matn tahlil qiluvchi kichik veb/konsol ilova yarating.",
-        tutorTip:
+        exerciseTip:
           "Avval eng sodda ishlaydigan versiyani qiling (1 ta input va 1 ta javob), keyin yaxshilashga o‘ting.",
         samplePrompt:
           "Kichik matn tahlil qiluvchi loyiha uchun 4 bosqichli arxitektura va birinchi ishga tushirish rejasini tuzib ber.",
+        quiz: {
+          question:
+            "Yangi mini-loyihani boshlashda qaysi yondashuv eng qulay?",
+          options: [
+            "Avval minimal ishlaydigan versiyani qurish, keyin bosqichma-bosqich kengaytirish",
+            "Hamma funksiyani bir kunda tugatishga urinib, sinamasdan qoldirish",
+            "Faqat dizayn chizib, ishga tushirmaslik",
+          ],
+          correctIndex: 0,
+          explanation:
+            "To‘g‘ri! Minimal ishlaydigan versiya tez natija ko‘rsatish va xatolarni erta aniqlashga yordam beradi.",
+        },
       },
     ],
   },
@@ -126,38 +247,94 @@ const roadmaps: Record<
       {
         step: "1-modul",
         name: "Avtomatlashtirish mantiqi va triggerlar",
+        lesson:
+          "Har bir avtomatlashtirish zanjiri boshlanish nuqtasiga — triggerga (masalan, yangi xabar yoki forma kelishi) va aniq ketma-ket bosqichlarga tayanadi.",
         task: "Qaysi jarayon qachon va qanday ishga tushishini sxema qilib chizing.",
-        tutorTip:
+        exerciseTip:
           "Har bir avtomatlashtirishni «Agar [hodisa] bo‘lsa -> [ma’lumotni ol] -> [AI ishlasin] -> [natijani yubor]» ko‘rinishida yozing.",
         samplePrompt:
           "Yangi so‘rov kelganda uni qabul qilib, qisqa xulosa tayyorlaydigan avtomatlashtirish ssenariysining 4 ta bosqichini yozib ber.",
+        quiz: {
+          question:
+            "Avtomatlashtirishda «trigger» nimani bildiradi?",
+          options: [
+            "Jarayonni ishga tushiradigan boshlang‘ich hodisa yoki shart",
+            "Yakuniy hisobot fayli",
+            "Serverni o‘chirish tugmasi",
+          ],
+          correctIndex: 0,
+          explanation:
+            "To‘g‘ri! Trigger jarayon qachon boshlanishini belgilaydi.",
+        },
       },
       {
         step: "2-modul",
         name: "Ma’lumot oqimi va filtrlash",
+        lesson:
+          "Kiruvchi ma’lumotni oldindan tozalash va keraksiz yoki bo‘sh qismlarni filtrlash keyingi bosqichlarning aniq va tejamkor ishlashiga yordam beradi.",
         task: "Kiruvchi ma’lumotni tozalash va kerakli qismini ajratish qoidasini tuzing.",
-        tutorTip:
-          "Bo‘sh yoki keraksiz ma'lumotlarni oldindan filtrlash AI token xarajatini ham, xatolarni ham kamaytiradi.",
+        exerciseTip:
+          "Bo‘sh yoki keraksiz ma’lumotlarni oldindan filtrlash ortiqcha ishlov va xatolarni kamaytiradi.",
         samplePrompt:
           "Kiruvchi foydalanuvchi xabarlaridan spam yoki bo‘sh matnlarni ajratib olish uchun qanday filtrlash qoidalarini qo‘yish mumkinligini ayt.",
+        quiz: {
+          question:
+            "Ma’lumotni AI bosqichiga yuborishdan oldin filtrlash nima beradi?",
+          options: [
+            "Keraksiz ma’lumotni kamaytirib, natijani aniqroq qiladi",
+            "Barcha matnlarni o‘chirib tashlaydi",
+            "Filtrlash faqat rangni o‘zgartiradi",
+          ],
+          correctIndex: 0,
+          explanation:
+            "To‘g‘ri! Toza va saralangan ma’lumot ishlov berishni soddalashtiradi.",
+        },
       },
       {
         step: "3-modul",
         name: "AI bosqichini jarayonga qo‘shish",
+        lesson:
+          "Avtomatlashtirilgan oqim ichida AI’dan aniq vazifa (masalan, tasniflash yoki qisqa xulosa) so‘ralganda, javob formatini oldindan belgilash natijani qayta ishlashni osonlashtiradi.",
         task: "Xabar yoki ma’lumotni avtomatik tasniflash va javob tayyorlashni ulang.",
-        tutorTip:
-          "AI javobi qat'iy formatda (masalan, kategoriya + qisqa javob) chiqishi uchun aniq ko‘rsatma bering.",
+        exerciseTip:
+          "AI javobi qat’iy formatda (masalan, kategoriya + qisqa javob) chiqishi uchun aniq ko‘rsatma bering.",
         samplePrompt:
           "Mijoz murojaatini 'Savol', 'Muammo' yoki 'Taklif' turiga ajratib, mos javob qoralamasini chiqaradigan ko‘rsatma (prompt) yozib ber.",
+        quiz: {
+          question:
+            "Avtomatlashtirishda AI javob formatini aniq ko‘rsatish nima uchun muhim?",
+          options: [
+            "Keyingi bosqich natijani osongina o‘qishi va tartibli ishlatishi uchun",
+            "Format ko‘rsatish javobni bekor qiladi",
+            "Bu faqat rasm chizish uchun kerak",
+          ],
+          correctIndex: 0,
+          explanation:
+            "To‘g‘ri! Belgilangan format natijani keyingi qadamda to‘g‘ri ishlatishga yordam beradi.",
+        },
       },
       {
         step: "4-modul",
         name: "Yakuniy mini-loyiha",
+        lesson:
+          "Tayyor ssenariyni bir nechta sinov holatida (oddiy holat, uzun matn yoki bo‘sh/noto‘g‘ri kirish) tekshirib ko‘rish jarayonning ishonchliligini oshiradi.",
         task: "Bir boshdan oxirigacha ishlaydigan oddiy avtomatlashtirish ssenariysini sinang.",
-        tutorTip:
-          "Avval 1 ta test ma'lumot bilan qo‘lda sinang, keyin avtomatik ishga tushirishga o‘tkazing.",
+        exerciseTip:
+          "Avval 1 ta test ma’lumot bilan qo‘lda sinang, keyin takroriy ishga tushirishga o‘tkazing.",
         samplePrompt:
           "Boshlang‘ich avtomatlashtirish loyihasini sinash uchun 3 ta test holati (oddiy holat, uzun matn, noto‘g‘ri kirish) tayyorlab ber.",
+        quiz: {
+          question:
+            "Ssenariyni ishga tushirishdan oldin turli test holatlarida sinash nimaga yordam beradi?",
+          options: [
+            "Kutilmagan kirish ma’lumotlarida yuzaga kelishi mumkin bo‘lgan xatolarni oldindan ko‘rishga",
+            "Test qilish faqat vaqt ketkazadi",
+            "Sinov faqat dizaynni o‘zgartiradi",
+          ],
+          correctIndex: 0,
+          explanation:
+            "To‘g‘ri! Turli holatlarda tekshirish jarayonni ancha barqaror qiladi.",
+        },
       },
     ],
   },
@@ -184,8 +361,11 @@ function RoadmapContent() {
     isLevelKey(rawLevel) ? rawLevel : "beginner"
   );
   const [completedIds, setCompletedIds] = useState<string[]>([]);
-  const [openTutorIdx, setOpenTutorIdx] = useState<number | null>(0);
+  const [openExerciseIdx, setOpenExerciseIdx] = useState<number | null>(0);
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
+  const [selectedAnswers, setSelectedAnswers] = useState<Record<string, number>>(
+    {}
+  );
 
   useEffect(() => {
     let savedGoal: GoalKey | null = null;
@@ -246,6 +426,7 @@ function RoadmapContent() {
 
   const handleResetProgress = () => {
     setCompletedIds([]);
+    setSelectedAnswers({});
     try {
       window.localStorage.removeItem(COMPLETED_KEY);
       window.localStorage.removeItem(STORAGE_KEY);
@@ -263,6 +444,13 @@ function RoadmapContent() {
     } catch {
       // clipboard ruxsati bo'lmasa jim o'tkazib yuboramiz
     }
+  };
+
+  const handleSelectAnswer = (moduleKey: string, optionIdx: number) => {
+    setSelectedAnswers((prev) => ({
+      ...prev,
+      [moduleKey]: optionIdx,
+    }));
   };
 
   const currentCompletedCount = current.modules.filter((_, idx) =>
@@ -311,7 +499,11 @@ function RoadmapContent() {
         {current.modules.map((mod, idx) => {
           const moduleKey = `${goal}-${idx}`;
           const isDone = completedIds.includes(moduleKey);
-          const isTutorOpen = openTutorIdx === idx;
+          const isExerciseOpen = openExerciseIdx === idx;
+          const chosenOption = selectedAnswers[moduleKey];
+          const hasAnswered = typeof chosenOption === "number";
+          const isCorrect =
+            hasAnswered && chosenOption === mod.quiz.correctIndex;
 
           return (
             <div
@@ -334,10 +526,14 @@ function RoadmapContent() {
                 <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => setOpenTutorIdx(isTutorOpen ? null : idx)}
+                    onClick={() =>
+                      setOpenExerciseIdx(isExerciseOpen ? null : idx)
+                    }
                     className="rounded-lg border border-indigo-500/40 bg-indigo-500/10 px-3 py-1.5 text-xs font-semibold text-indigo-200 transition hover:bg-indigo-500/20"
                   >
-                    {isTutorOpen ? "Mashqni yopish" : "AI Tutor / Mashq"}
+                    {isExerciseOpen
+                      ? "Mashq va testni yopish"
+                      : "Dars, mashq va tekshiruv"}
                   </button>
 
                   <button
@@ -356,15 +552,21 @@ function RoadmapContent() {
 
               <h2 className="mt-2 text-xl font-bold text-white">{mod.name}</h2>
               <p className="mt-2 text-sm leading-relaxed text-slate-300">
+                <strong>Qisqa dars:</strong> {mod.lesson}
+              </p>
+              <p className="mt-2 text-sm leading-relaxed text-slate-300">
                 <strong>Amaliy vazifa:</strong> {mod.task}
               </p>
 
-              {isTutorOpen && (
-                <div className="mt-4 space-y-3 rounded-xl border border-slate-800 bg-slate-950/80 p-4 text-sm">
+              {isExerciseOpen && (
+                <div className="mt-4 space-y-4 rounded-xl border border-slate-800 bg-slate-950/80 p-4 text-sm">
                   <p className="text-slate-300">
-                    <strong className="text-indigo-300">AI Tutor maslahati:</strong>{" "}
-                    {mod.tutorTip}
+                    <strong className="text-indigo-300">
+                      Amaliy mashq ko‘rsatmasi:
+                    </strong>{" "}
+                    {mod.exerciseTip}
                   </p>
+
                   <div className="rounded-lg border border-slate-800 bg-slate-900/90 p-3">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-semibold text-slate-400">
@@ -381,6 +583,54 @@ function RoadmapContent() {
                     <p className="mt-2 font-mono text-xs leading-relaxed text-indigo-100">
                       {mod.samplePrompt}
                     </p>
+                  </div>
+
+                  <div className="rounded-lg border border-slate-800 bg-slate-900/70 p-4">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-indigo-300">
+                      Tekshiruv savoli
+                    </p>
+                    <p className="mt-1.5 font-medium text-white">
+                      {mod.quiz.question}
+                    </p>
+
+                    <div className="mt-3 grid gap-2">
+                      {mod.quiz.options.map((opt, optIdx) => {
+                        const isPicked = chosenOption === optIdx;
+                        return (
+                          <button
+                            type="button"
+                            key={opt}
+                            onClick={() => handleSelectAnswer(moduleKey, optIdx)}
+                            className={`rounded-lg border px-3.5 py-2.5 text-left text-xs transition ${
+                              isPicked
+                                ? optIdx === mod.quiz.correctIndex
+                                  ? "border-emerald-500 bg-emerald-600/20 text-emerald-100"
+                                  : "border-rose-500 bg-rose-600/20 text-rose-100"
+                                : "border-slate-800 bg-slate-950/70 text-slate-300 hover:border-slate-700"
+                            }`}
+                          >
+                            {opt}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {hasAnswered && (
+                      <div
+                        className={`mt-3 rounded-lg border p-3 text-xs leading-relaxed ${
+                          isCorrect
+                            ? "border-emerald-500/40 bg-emerald-950/30 text-emerald-200"
+                            : "border-amber-500/40 bg-amber-950/30 text-amber-200"
+                        }`}
+                      >
+                        <strong>
+                          {isCorrect
+                            ? "Natija: To‘g‘ri!"
+                            : "Natija: Qayta urinib ko‘ring."}
+                        </strong>{" "}
+                        {mod.quiz.explanation}
+                      </div>
+                    )}
                   </div>
                 </div>
               )}
