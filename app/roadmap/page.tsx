@@ -8,6 +8,7 @@ type GoalKey = "ai-basics" | "python-ai" | "automation";
 type LevelKey = "beginner" | "basics" | "builder";
 
 const STORAGE_KEY = "ai_academy_assessment_v1";
+const COMPLETED_KEY = "ai_academy_completed_modules_v1";
 
 const levelLabels: Record<LevelKey, string> = {
   beginner: "Noldan boshlayman (tajribam yo‘q)",
@@ -125,6 +126,7 @@ function RoadmapContent() {
   const [level, setLevel] = useState<LevelKey>(
     isLevelKey(rawLevel) ? rawLevel : "beginner"
   );
+  const [completedIds, setCompletedIds] = useState<string[]>([]);
 
   useEffect(() => {
     let savedGoal: GoalKey | null = null;
@@ -136,6 +138,16 @@ function RoadmapContent() {
         const parsed = JSON.parse(saved) as { goal?: string; level?: string };
         if (isGoalKey(parsed.goal)) savedGoal = parsed.goal;
         if (isLevelKey(parsed.level)) savedLevel = parsed.level;
+      }
+
+      const savedCompleted = window.localStorage.getItem(COMPLETED_KEY);
+      if (savedCompleted) {
+        const parsedIds = JSON.parse(savedCompleted);
+        if (Array.isArray(parsedIds)) {
+          setCompletedIds(
+            parsedIds.filter((item): item is string => typeof item === "string")
+          );
+        }
       }
     } catch {
       // xato bo'lsa jim o'tkazib yuboramiz
@@ -156,6 +168,27 @@ function RoadmapContent() {
 
   const current = roadmaps[goal];
 
+  const toggleModule = (moduleKey: string) => {
+    setCompletedIds((prev) => {
+      const exists = prev.includes(moduleKey);
+      const next = exists
+        ? prev.filter((item) => item !== moduleKey)
+        : [...prev, moduleKey];
+
+      try {
+        window.localStorage.setItem(COMPLETED_KEY, JSON.stringify(next));
+      } catch {
+        // xato bo'lsa jim o'tkazib yuboramiz
+      }
+
+      return next;
+    });
+  };
+
+  const currentCompletedCount = current.modules.filter((_, idx) =>
+    completedIds.includes(`${goal}-${idx}`)
+  ).length;
+
   return (
     <section className="mx-auto max-w-4xl px-6 py-14">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -175,26 +208,59 @@ function RoadmapContent() {
       </h1>
       <p className="mt-3 leading-relaxed text-slate-400">{current.subtitle}</p>
 
-      <div className="mt-5 inline-block rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-2.5 text-xs text-slate-300">
-        Tanlangan daraja:{" "}
-        <span className="font-semibold text-white">{levelLabels[level]}</span>
+      <div className="mt-5 flex flex-wrap items-center gap-3">
+        <div className="inline-block rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-2.5 text-xs text-slate-300">
+          Tanlangan daraja:{" "}
+          <span className="font-semibold text-white">{levelLabels[level]}</span>
+        </div>
+        <div className="inline-block rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-4 py-2.5 text-xs font-semibold text-indigo-200">
+          Bajarildi: {currentCompletedCount} / {current.modules.length} modul
+        </div>
       </div>
 
       <div className="mt-8 grid gap-4">
-        {current.modules.map((mod) => (
-          <div
-            key={mod.step}
-            className="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 transition hover:border-slate-700"
-          >
-            <span className="text-xs font-semibold uppercase tracking-wider text-indigo-400">
-              {mod.step}
-            </span>
-            <h2 className="mt-1 text-xl font-bold text-white">{mod.name}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-300">
-              <strong>Amaliy vazifa:</strong> {mod.task}
-            </p>
-          </div>
-        ))}
+        {current.modules.map((mod, idx) => {
+          const moduleKey = `${goal}-${idx}`;
+          const isDone = completedIds.includes(moduleKey);
+
+          return (
+            <div
+              key={mod.step}
+              className={`rounded-2xl border p-6 transition ${
+                isDone
+                  ? "border-emerald-500/40 bg-emerald-950/20"
+                  : "border-slate-800 bg-slate-900/60 hover:border-slate-700"
+              }`}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <span
+                  className={`text-xs font-semibold uppercase tracking-wider ${
+                    isDone ? "text-emerald-400" : "text-indigo-400"
+                  }`}
+                >
+                  {mod.step} {isDone ? "• Bajarilgan" : ""}
+                </span>
+
+                <button
+                  type="button"
+                  onClick={() => toggleModule(moduleKey)}
+                  className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
+                    isDone
+                      ? "bg-emerald-600 text-white hover:bg-emerald-500"
+                      : "border border-slate-700 bg-slate-800/80 text-slate-200 hover:border-indigo-500 hover:text-white"
+                  }`}
+                >
+                  {isDone ? "✓ Bajarildi" : "Bajarildi deb belgilash"}
+                </button>
+              </div>
+
+              <h2 className="mt-2 text-xl font-bold text-white">{mod.name}</h2>
+              <p className="mt-2 text-sm leading-relaxed text-slate-300">
+                <strong>Amaliy vazifa:</strong> {mod.task}
+              </p>
+            </div>
+          );
+        })}
       </div>
     </section>
   );
