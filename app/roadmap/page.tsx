@@ -9,6 +9,12 @@ type LevelKey = "beginner" | "basics" | "builder";
 
 const STORAGE_KEY = "ai_academy_assessment_v1";
 
+const levelLabels: Record<LevelKey, string> = {
+  beginner: "Noldan boshlayman (tajribam yo‘q)",
+  basics: "Boshlang‘ich tushuncham bor",
+  builder: "Ozroq kod / vositalar bilan ishlaganman",
+};
+
 const roadmaps: Record<
   GoalKey,
   {
@@ -116,13 +122,13 @@ function RoadmapContent() {
   const [goal, setGoal] = useState<GoalKey>(
     isGoalKey(rawGoal) ? rawGoal : "ai-basics"
   );
-  const [level, setLevel] = useState<string>(
+  const [level, setLevel] = useState<LevelKey>(
     isLevelKey(rawLevel) ? rawLevel : "beginner"
   );
 
   useEffect(() => {
     let savedGoal: GoalKey | null = null;
-    let savedLevel: string | null = null;
+    let savedLevel: LevelKey | null = null;
 
     try {
       const saved = window.localStorage.getItem(STORAGE_KEY);
@@ -158,7 +164,7 @@ function RoadmapContent() {
         </span>
         <Link
           href="/assessment"
-          className="text-sm text-indigo-300 hover:text-indigo-200"
+          className="text-sm text-indigo-300 transition hover:text-indigo-200"
         >
           ← Darajani qayta aniqlash
         </Link>
@@ -167,23 +173,24 @@ function RoadmapContent() {
       <h1 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">
         {current.title}
       </h1>
-      <p className="mt-3 text-slate-400">{current.subtitle}</p>
+      <p className="mt-3 leading-relaxed text-slate-400">{current.subtitle}</p>
 
-      <div className="mt-4 inline-block rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-2 text-xs text-slate-300">
-        Tanlangan daraja kodi: <span className="font-semibold text-white">{level}</span>
+      <div className="mt-5 inline-block rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-2.5 text-xs text-slate-300">
+        Tanlangan daraja:{" "}
+        <span className="font-semibold text-white">{levelLabels[level]}</span>
       </div>
 
       <div className="mt-8 grid gap-4">
         {current.modules.map((mod) => (
           <div
             key={mod.step}
-            className="rounded-2xl border border-slate-800 bg-slate-900/60 p-6"
+            className="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 transition hover:border-slate-700"
           >
             <span className="text-xs font-semibold uppercase tracking-wider text-indigo-400">
               {mod.step}
             </span>
             <h2 className="mt-1 text-xl font-bold text-white">{mod.name}</h2>
-            <p className="mt-2 text-sm text-slate-300">
+            <p className="mt-2 text-sm leading-relaxed text-slate-300">
               <strong>Amaliy vazifa:</strong> {mod.task}
             </p>
           </div>
