@@ -1,10 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 
 type Level = "beginner" | "basics" | "builder";
 type Goal = "ai-basics" | "python-ai" | "automation";
+
+const STORAGE_KEY = "ai_academy_assessment_v1";
 
 export default function AssessmentPage() {
   const [level, setLevel] = useState<Level>("beginner");
@@ -44,6 +46,51 @@ export default function AssessmentPage() {
     builder: "Ozroq kod / vositalar bilan ishlaganman",
   };
 
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(STORAGE_KEY);
+      if (!saved) return;
+      const parsed = JSON.parse(saved) as {
+        level?: Level;
+        goal?: Goal;
+        submitted?: boolean;
+      };
+
+      if (
+        parsed.level === "beginner" ||
+        parsed.level === "basics" ||
+        parsed.level === "builder"
+      ) {
+        setLevel(parsed.level);
+      }
+      if (
+        parsed.goal === "ai-basics" ||
+        parsed.goal === "python-ai" ||
+        parsed.goal === "automation"
+      ) {
+        setGoal(parsed.goal);
+      }
+      if (parsed.submitted) {
+        setSubmitted(true);
+      }
+    } catch {
+      // localStorage o'qishda xato bo'lsa jim o'tkazib yuboramiz
+    }
+  }, []);
+
+  const handleSave = (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmitted(true);
+    try {
+      window.localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ level, goal, submitted: true })
+      );
+    } catch {
+      // localStorage yozishda xato bo'lsa jim o'tkazib yuboramiz
+    }
+  };
+
   const recommended = roadmapMap[goal];
 
   return (
@@ -53,9 +100,14 @@ export default function AssessmentPage() {
           <Link href="/" className="text-xl font-bold tracking-tight">
             AI <span className="text-indigo-400">Academy</span>
           </Link>
-          <Link href="/" className="text-sm text-slate-300 hover:text-white">
-            Bosh sahifa
-          </Link>
+          <div className="flex items-center gap-4 text-sm">
+            <Link href="/roadmap" className="text-slate-300 hover:text-white">
+              Yo‘l xaritasi
+            </Link>
+            <Link href="/" className="text-slate-300 hover:text-white">
+              Bosh sahifa
+            </Link>
+          </div>
         </div>
       </header>
 
@@ -67,14 +119,11 @@ export default function AssessmentPage() {
           Boshlang‘ich daraja va maqsadni aniqlash
         </h1>
         <p className="mt-3 text-slate-400">
-          Javoblaringiz asosida sizga mos boshlang‘ich o‘quv yo‘nalishi va birinchi qadam tavsiya qilinadi.
+          Javoblaringiz asosida sizga mos boshlang‘ich o‘quv yo‘nalishi va birinchi qadam tavsiya qilinadi. Natija brauzerda saqlanadi.
         </p>
 
         <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            setSubmitted(true);
-          }}
+          onSubmit={handleSave}
           className="mt-8 space-y-8 rounded-2xl border border-slate-800 bg-slate-900/60 p-6 sm:p-8"
         >
           <div>
@@ -133,14 +182,14 @@ export default function AssessmentPage() {
             type="submit"
             className="w-full rounded-xl bg-indigo-600 px-6 py-3.5 text-sm font-semibold text-white hover:bg-indigo-500"
           >
-            Shaxsiy tavsiyani ko‘rish
+            Shaxsiy tavsiyani ko‘rish va saqlash
           </button>
         </form>
 
         {submitted && (
           <div className="mt-8 rounded-2xl border border-indigo-500/40 bg-indigo-950/30 p-6 sm:p-8">
             <p className="text-xs font-semibold uppercase tracking-wider text-indigo-300">
-              Tavsiya etilgan yo‘l xaritasi
+              Tavsiya etilgan yo‘l xaritasi (saqlangan)
             </p>
             <h2 className="mt-2 text-2xl font-bold text-white">
               {recommended.title}
@@ -151,6 +200,14 @@ export default function AssessmentPage() {
             <p className="mt-2 text-sm text-slate-300">{recommended.focus}</p>
             <div className="mt-4 rounded-xl border border-slate-800 bg-slate-900/80 p-4 text-sm text-indigo-200">
               <strong>Birinchi qadam:</strong> {recommended.firstStep}
+            </div>
+            <div className="mt-6">
+              <Link
+                href={`/roadmap?goal=${goal}&level=${level}`}
+                className="inline-block rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white hover:bg-indigo-500"
+              >
+                O‘quv yo‘l xaritasini ochish →
+              </Link>
             </div>
           </div>
         )}

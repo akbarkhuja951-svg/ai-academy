@@ -1,10 +1,13 @@
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 
 type GoalKey = "ai-basics" | "python-ai" | "automation";
+type LevelKey = "beginner" | "basics" | "builder";
+
+const STORAGE_KEY = "ai_academy_assessment_v1";
 
 const roadmaps: Record<
   GoalKey,
@@ -97,15 +100,53 @@ const roadmaps: Record<
   },
 };
 
+function isGoalKey(val: string | null | undefined): val is GoalKey {
+  return val === "ai-basics" || val === "python-ai" || val === "automation";
+}
+
+function isLevelKey(val: string | null | undefined): val is LevelKey {
+  return val === "beginner" || val === "basics" || val === "builder";
+}
+
 function RoadmapContent() {
   const searchParams = useSearchParams();
   const rawGoal = searchParams.get("goal");
-  const level = searchParams.get("level");
+  const rawLevel = searchParams.get("level");
 
-  const goal: GoalKey =
-    rawGoal === "python-ai" || rawGoal === "automation"
-      ? rawGoal
-      : "ai-basics";
+  const [goal, setGoal] = useState<GoalKey>(
+    isGoalKey(rawGoal) ? rawGoal : "ai-basics"
+  );
+  const [level, setLevel] = useState<string>(
+    isLevelKey(rawLevel) ? rawLevel : "beginner"
+  );
+
+  useEffect(() => {
+    let savedGoal: GoalKey | null = null;
+    let savedLevel: string | null = null;
+
+    try {
+      const saved = window.localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved) as { goal?: string; level?: string };
+        if (isGoalKey(parsed.goal)) savedGoal = parsed.goal;
+        if (isLevelKey(parsed.level)) savedLevel = parsed.level;
+      }
+    } catch {
+      // xato bo'lsa jim o'tkazib yuboramiz
+    }
+
+    if (isGoalKey(rawGoal)) {
+      setGoal(rawGoal);
+    } else if (savedGoal) {
+      setGoal(savedGoal);
+    }
+
+    if (isLevelKey(rawLevel)) {
+      setLevel(rawLevel);
+    } else if (savedLevel) {
+      setLevel(savedLevel);
+    }
+  }, [rawGoal, rawLevel]);
 
   const current = roadmaps[goal];
 
@@ -128,11 +169,9 @@ function RoadmapContent() {
       </h1>
       <p className="mt-3 text-slate-400">{current.subtitle}</p>
 
-      {level && (
-        <div className="mt-4 inline-block rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-2 text-xs text-slate-300">
-          Tanlangan daraja kodi: <span className="font-semibold text-white">{level}</span>
-        </div>
-      )}
+      <div className="mt-4 inline-block rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-2 text-xs text-slate-300">
+        Tanlangan daraja kodi: <span className="font-semibold text-white">{level}</span>
+      </div>
 
       <div className="mt-8 grid gap-4">
         {current.modules.map((mod) => (
