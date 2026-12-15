@@ -1,0 +1,160 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+
+type Level = "beginner" | "basics" | "builder";
+type Goal = "ai-basics" | "python-ai" | "automation";
+
+export default function AssessmentPage() {
+  const [level, setLevel] = useState<Level>("beginner");
+  const [goal, setGoal] = useState<Goal>("ai-basics");
+  const [submitted, setSubmitted] = useState(false);
+
+  const roadmapMap: Record<
+    Goal,
+    { title: string; focus: string; firstStep: string }
+  > = {
+    "ai-basics": {
+      title: "AI Asoslari va Amaliy Prompt / Ish oqimlari",
+      focus:
+        "AI’ni kundalik va ish vazifalarida to‘g‘ri qo‘llash, tahlil va natija olish.",
+      firstStep:
+        "1-modul: AI qanday ishlaydi va samarali so‘rov (prompt) tuzish.",
+    },
+    "python-ai": {
+      title: "Python + AI Ilovalar",
+      focus:
+        "Python asoslari, API’lar va sun’iy intellekt bilan ishlaydigan kichik loyihalar.",
+      firstStep:
+        "1-modul: Muhit tayyorlash, o‘zgaruvchilar, funksiyalar va birinchi skript.",
+    },
+    automation: {
+      title: "AI Avtomatlashtirish va Agentlar",
+      focus:
+        "Jarayonlarni avtomatlashtirish, ma’lumot oqimlari va amaliy bot/workflow loyihalari.",
+      firstStep:
+        "1-modul: Avtomatlashtirish mantiqi, triggerlar va oddiy ssenariy.",
+    },
+  };
+
+  const levelLabel: Record<Level, string> = {
+    beginner: "Noldan boshlayman (tajribam yo‘q)",
+    basics: "Boshlang‘ich tushuncham bor",
+    builder: "Ozroq kod / vositalar bilan ishlaganman",
+  };
+
+  const recommended = roadmapMap[goal];
+
+  return (
+    <main className="min-h-screen bg-slate-950 text-white">
+      <header className="border-b border-slate-800 px-6 py-4">
+        <div className="mx-auto flex max-w-4xl items-center justify-between">
+          <Link href="/" className="text-xl font-bold tracking-tight">
+            AI <span className="text-indigo-400">Academy</span>
+          </Link>
+          <Link href="/" className="text-sm text-slate-300 hover:text-white">
+            Bosh sahifa
+          </Link>
+        </div>
+      </header>
+
+      <section className="mx-auto max-w-3xl px-6 py-14">
+        <span className="inline-block rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3.5 py-1 text-xs font-medium text-indigo-300">
+          AI Assessment (MVP)
+        </span>
+        <h1 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">
+          Boshlang‘ich daraja va maqsadni aniqlash
+        </h1>
+        <p className="mt-3 text-slate-400">
+          Javoblaringiz asosida sizga mos boshlang‘ich o‘quv yo‘nalishi va birinchi qadam tavsiya qilinadi.
+        </p>
+
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            setSubmitted(true);
+          }}
+          className="mt-8 space-y-8 rounded-2xl border border-slate-800 bg-slate-900/60 p-6 sm:p-8"
+        >
+          <div>
+            <label className="block text-base font-semibold text-white">
+              1. Hozirgi darajangiz qanday?
+            </label>
+            <div className="mt-3 grid gap-3">
+              {(["beginner", "basics", "builder"] as Level[]).map((item) => (
+                <button
+                  type="button"
+                  key={item}
+                  onClick={() => {
+                    setLevel(item);
+                    setSubmitted(false);
+                  }}
+                  className={`rounded-xl border px-4 py-3 text-left text-sm transition ${
+                    level === item
+                      ? "border-indigo-500 bg-indigo-600/20 text-white"
+                      : "border-slate-800 bg-slate-950/60 text-slate-300 hover:border-slate-700"
+                  }`}
+                >
+                  {levelLabel[item]}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-base font-semibold text-white">
+              2. Qaysi yo‘nalish sizga ko‘proq qiziq?
+            </label>
+            <div className="mt-3 grid gap-3">
+              {(["ai-basics", "python-ai", "automation"] as Goal[]).map(
+                (item) => (
+                  <button
+                    type="button"
+                    key={item}
+                    onClick={() => {
+                      setGoal(item);
+                      setSubmitted(false);
+                    }}
+                    className={`rounded-xl border px-4 py-3 text-left text-sm transition ${
+                      goal === item
+                        ? "border-indigo-500 bg-indigo-600/20 text-white"
+                        : "border-slate-800 bg-slate-950/60 text-slate-300 hover:border-slate-700"
+                    }`}
+                  >
+                    {roadmapMap[item].title}
+                  </button>
+                )
+              )}
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            className="w-full rounded-xl bg-indigo-600 px-6 py-3.5 text-sm font-semibold text-white hover:bg-indigo-500"
+          >
+            Shaxsiy tavsiyani ko‘rish
+          </button>
+        </form>
+
+        {submitted && (
+          <div className="mt-8 rounded-2xl border border-indigo-500/40 bg-indigo-950/30 p-6 sm:p-8">
+            <p className="text-xs font-semibold uppercase tracking-wider text-indigo-300">
+              Tavsiya etilgan yo‘l xaritasi
+            </p>
+            <h2 className="mt-2 text-2xl font-bold text-white">
+              {recommended.title}
+            </h2>
+            <p className="mt-2 text-sm text-slate-300">
+              <strong>Daraja:</strong> {levelLabel[level]}
+            </p>
+            <p className="mt-2 text-sm text-slate-300">{recommended.focus}</p>
+            <div className="mt-4 rounded-xl border border-slate-800 bg-slate-900/80 p-4 text-sm text-indigo-200">
+              <strong>Birinchi qadam:</strong> {recommended.firstStep}
+            </div>
+          </div>
+        )}
+      </section>
+    </main>
+  );
+}
