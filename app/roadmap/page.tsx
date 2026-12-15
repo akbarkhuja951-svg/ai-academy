@@ -18,6 +18,7 @@ type ModuleItem = {
   step: string;
   name: string;
   lesson: string;
+  practiceExercise: string;
   task: string;
   exerciseTip: string;
   samplePrompt: string;
@@ -50,7 +51,9 @@ const roadmaps: Record<
         step: "1-modul",
         name: "AI qanday ishlaydi va asosiy tushunchalar",
         lesson:
-          "Til modellari matndagi ehtimollik asosida javob shakllantiradi. Ular tezkor qoralama va fikr berishda juda kuchli, lekin muhim faktlar, sana va raqamlarni tekshirish har doim foydalanuvchining zimmasida bo‘ladi.",
+          "Til modellari so‘z va tokenlar ketma-ketligidagi ehtimollikka tayanib javob tuzadi. Ular g‘oya berish, qoralama yozish va matnni qayta ishlashda juda tezkor, ammo fakt, sana, raqam yoki huquqiy/tibbiy jihatlarni tekshirish har doim foydalanuvchining zimmasida bo‘ladi.",
+        practiceExercise:
+          "Bitta kundalik mavzuda (masalan, sayohat yoki o‘qish rejasini tuzish) AI’dan javob oling, keyin undagi 2 ta da’voning qaysi qismi umumiy maslahat-u, qaysi qismi aniqlashtirishni talab qilishini ajratib yozing.",
         task: "AI model imkoniyatlari va cheklovlarini amalda solishtiring.",
         exerciseTip:
           "AI javobini tayyor haqiqat emas, balki tez tayyorlanadigan qoralama deb ko‘ring va muhim faktlarni albatta tekshiring.",
@@ -73,15 +76,16 @@ const roadmaps: Record<
         step: "2-modul",
         name: "Aniq va natijador prompt yozish",
         lesson:
-          "Yaxshi promptda uchta asosiy tayanch bo‘ladi: kim bo‘lib javob berish (rol), vaziyat (kontekst) va javob ko‘rinishi (jadval, ro‘yxat, qisqa matn). Noaniq savol noaniq javobga olib keladi.",
+          "Samarali promptda uchta tayanch bo‘ladi: kim bo‘lib javob berish (rol), vaziyat va maqsad (kontekst) hamda javob ko‘rinishi (jadval, ro‘yxat, qisqa xulosa). Savol qanchalik aniq bo‘lsa, qayta so‘rashga shuncha kam vaqt ketadi.",
+        practiceExercise:
+          "Avval «Menga o‘qish rejasini tuzib ber» deb oddiy so‘rov yuboring, keyin unga rol (metodist), muddat (7 kun) va format (jadval) qo‘shib ikkinchi prompt yozing va ikki natijani solishtiring.",
         task: "Rol, kontekst va format berib 5 ta amaliy prompt tayyorlang.",
         exerciseTip:
           "Promptda rol, vaziyat va javob formatini (jadval, ro‘yxat, qisqa matn) aniq ayting.",
         samplePrompt:
           "Sen o‘quv metodisti bo‘lib ishlagin. Men o‘rganish jadvali tuzmoqchiman. 1 haftalik sodda o‘quv rejasini jadval ko‘rinishida yozib ber.",
         quiz: {
-          question:
-            "Qaysi prompt natijani aniq va foydaliroq qiladi?",
+          question: "Qaysi prompt natijani aniq va foydaliroq qiladi?",
           options: [
             "«Menga yordam ber»",
             "«Sen o‘quv metodistisan; 1 haftalik o‘rganish rejasini jadval ko‘rinishida, har kuni 45 daqiqaga mo‘ljallab yoz»",
@@ -96,7 +100,9 @@ const roadmaps: Record<
         step: "3-modul",
         name: "Tahlil, xulosa va ish oqimlari",
         lesson:
-          "Katta matn yoki ko‘p ma’lumotni biryo‘la tashlash o‘rniga jarayonni bo‘laklash samaraliroq: avval asosiy g‘oyalarni ajratib oling, keyin ularni amaliy qadamlar yoki jadvalga aylantiring.",
+          "Uzun maqola, hisobot yoki eslatmalarni biryo‘la barcha savollarga javob berishga majburlash o‘rniga jarayonni ikki bosqichga bo‘ling: 1) asosiy fikrlarni ajratib olish, 2) ulardan aniq harakat rejasini tuzish.",
+        practiceExercise:
+          "Taxminan 15–20 qatorlik matn yoki dars konspektini oling; avval 5 ta asosiy fikrni chiqartiring, keyin faqat shu fikrlarga tayangan 3 ta amaliy qadam yozdiring.",
         task: "Katta matn yoki jadvalni qisqartirish va reja tuzish mashqini bajaring.",
         exerciseTip:
           "Katta ma’lumotni biryo‘la tashlash o‘rniga avval asosiy g‘oyalarni ajratib oling, keyin harakat rejasiga aylantiring.",
@@ -119,15 +125,16 @@ const roadmaps: Record<
         step: "4-modul",
         name: "Yakuniy amaliy mini-loyiha",
         lesson:
-          "Haqiqiy natija bir martalik urinishda emas, balki har hafta takror ishlatish mumkin bo‘lgan tayyor shablon va ish oqimida ko‘rinadi. Qoidani bir marta aniqlang va natijani sinab ko‘ring.",
+          "Haqiqiy ko‘nikma bir martalik yaxshi javobda emas, balki har hafta takror ishlatish mumkin bo‘lgan tayyor ish oqimida (shablonda) ko‘rinadi. Qoidani bir marta aniqlang va kamida ikki xil vazifalar ro‘yxati bilan sinab ko‘ring.",
+        practiceExercise:
+          "Haftalik vazifalaringizni tartiblash uchun tayyor prompt shablonini saqlab qo‘ying va uni kamida 2 marta turli vazifalar ro‘yxati bilan ishlatib ko‘ring.",
         task: "O‘z kundalik yoki o‘quv ishingiz uchun tayyor AI ish oqimi yarating.",
         exerciseTip:
           "Bir marta ishlaydigan prompt emas, balki har hafta qayta ishlata oladigan tayyor shablon yarating.",
         samplePrompt:
           "Mening haftalik vazifalarimni tartiblash uchun yordamchi bo‘l. Men senga vazifalar ro‘yxatini yuboraman, sen ularni muhimlik bo‘yicha 3 guruhga bo‘lib, bugungi 1-navbatdagi ishni ko‘rsat.",
         quiz: {
-          question:
-            "Mini-loyihani yakunlashning eng yaxshi mezoni nima?",
+          question: "Mini-loyihani yakunlashning eng yaxshi mezoni nima?",
           options: [
             "Faqat bir marta sinab, keyin unutish",
             "O‘zingizning real vazifangizda ishlaydigan va qayta qo‘llash mumkin bo‘lgan shablon hosil qilish",
@@ -150,6 +157,8 @@ const roadmaps: Record<
         name: "Python asoslari va muhit",
         lesson:
           "O‘zgaruvchilar, shartlar va funksiyalar dasturning poydevoridir. Avval kichik funksiyani alohida tekshirib olish keyinchalik kattaroq dasturdagi xatolarni tez topishga yordam beradi.",
+        practiceExercise:
+          "Foydalanuvchi ismi va darajasini qabul qilib, matn qaytaradigan funksiya yozing va uni 2 xil qiymat bilan chaqirib ko‘ring.",
         task: "O‘zgaruvchilar, ro‘yxatlar, shartlar va funksiyalar bilan mashq qiling.",
         exerciseTip:
           "Avval kichik funksiyalar yozib, ularni alohida sinab ko‘ring — keyin ularni bitta dasturga birlashtiring.",
@@ -173,6 +182,8 @@ const roadmaps: Record<
         name: "Ma’lumotlar va fayllar bilan ishlash",
         lesson:
           "Dasturlar ko‘pincha matn yoki JSON ko‘rinishidagi ma’lumot bilan ishlaydi. Fayl o‘qish-yozishda ma’lumot tuzilmasi aniq bo‘lsa, dastur barqaror ishlaydi.",
+        practiceExercise:
+          "Kichik JSON fayl yarating, uni Python’da o‘qib ekranga chiqaring va yangi element qo‘shib qayta saqlang.",
         task: "Matn va JSON ma’lumotlarni o‘qish hamda qayta ishlash skripti yozing.",
         exerciseTip:
           "Fayl o‘qish va yozishda xatolar yuz bermasligi uchun UTF-8 kodlash va sodda strukturalardan boshlang.",
@@ -196,6 +207,8 @@ const roadmaps: Record<
         name: "AI API’ga ulanish",
         lesson:
           "Ilovani AI modelga ulashda maxfiy kalitni (API key) muhit o‘zgaruvchisi orqali olish va tarmoq yoki javob xatolarini inobatga olish muhim xavfsizlik qoidasidir.",
+        practiceExercise:
+          "Muhit o‘zgaruvchisidan kalit o‘qiydigan va oddiy savol yuborib, javobni ekranga chiqaradigan minimal skript tuzilmasini sinang.",
         task: "Kod ichidan matn yuborib, javobni ekranga chiqaradigan dastur tuzing.",
         exerciseTip:
           "API kalitni kod ichida qoldirmang, muhit o‘zgaruvchisi (env) orqali o‘qing va javob kelmasa xatoni chiroyli ushlang.",
@@ -219,6 +232,8 @@ const roadmaps: Record<
         name: "Yakuniy mini-loyiha",
         lesson:
           "Kichik loyihani ham eng sodda ishlaydigan ko‘rinishda boshlang: bitta kirish va bitta aniq natija ishlagach, keyin qo‘shimcha imkoniyatlar qo‘shing.",
+        practiceExercise:
+          "Bitta matnni qabul qilib, uni xulosalaydigan yoki kalit nuqtalarini chiqaradigan kichik skript/ilova rejasini va asosiy kodini yig‘ing.",
         task: "Savol-javob yoki matn tahlil qiluvchi kichik veb/konsol ilova yarating.",
         exerciseTip:
           "Avval eng sodda ishlaydigan versiyani qiling (1 ta input va 1 ta javob), keyin yaxshilashga o‘ting.",
@@ -249,14 +264,15 @@ const roadmaps: Record<
         name: "Avtomatlashtirish mantiqi va triggerlar",
         lesson:
           "Har bir avtomatlashtirish zanjiri boshlanish nuqtasiga — triggerga (masalan, yangi xabar yoki forma kelishi) va aniq ketma-ket bosqichlarga tayanadi.",
+        practiceExercise:
+          "Kundalik takrorlanadigan 1 ta holat uchun trigger, kirish ma’lumoti, AI bosqichi va yakuniy natijani 4 qatorli sxema ko‘rinishida yozing.",
         task: "Qaysi jarayon qachon va qanday ishga tushishini sxema qilib chizing.",
         exerciseTip:
           "Har bir avtomatlashtirishni «Agar [hodisa] bo‘lsa -> [ma’lumotni ol] -> [AI ishlasin] -> [natijani yubor]» ko‘rinishida yozing.",
         samplePrompt:
           "Yangi so‘rov kelganda uni qabul qilib, qisqa xulosa tayyorlaydigan avtomatlashtirish ssenariysining 4 ta bosqichini yozib ber.",
         quiz: {
-          question:
-            "Avtomatlashtirishda «trigger» nimani bildiradi?",
+          question: "Avtomatlashtirishda «trigger» nimani bildiradi?",
           options: [
             "Jarayonni ishga tushiradigan boshlang‘ich hodisa yoki shart",
             "Yakuniy hisobot fayli",
@@ -272,6 +288,8 @@ const roadmaps: Record<
         name: "Ma’lumot oqimi va filtrlash",
         lesson:
           "Kiruvchi ma’lumotni oldindan tozalash va keraksiz yoki bo‘sh qismlarni filtrlash keyingi bosqichlarning aniq va tejamkor ishlashiga yordam beradi.",
+        practiceExercise:
+          "5 ta namuna xabar (bo‘sh matn, qisqa belgi, foydali savol, uzun murojaat, takroriy xabar) tuzib, qaysilarini o‘tkazib, qaysilarini filtrlash kerakligini belgilang.",
         task: "Kiruvchi ma’lumotni tozalash va kerakli qismini ajratish qoidasini tuzing.",
         exerciseTip:
           "Bo‘sh yoki keraksiz ma’lumotlarni oldindan filtrlash ortiqcha ishlov va xatolarni kamaytiradi.",
@@ -295,6 +313,8 @@ const roadmaps: Record<
         name: "AI bosqichini jarayonga qo‘shish",
         lesson:
           "Avtomatlashtirilgan oqim ichida AI’dan aniq vazifa (masalan, tasniflash yoki qisqa xulosa) so‘ralganda, javob formatini oldindan belgilash natijani qayta ishlashni osonlashtiradi.",
+        practiceExercise:
+          "3 xil murojaat matni bilan promptni sinab ko‘ring va javob har safar bir xil tuzilmada chiqayotganini tekshiring.",
         task: "Xabar yoki ma’lumotni avtomatik tasniflash va javob tayyorlashni ulang.",
         exerciseTip:
           "AI javobi qat’iy formatda (masalan, kategoriya + qisqa javob) chiqishi uchun aniq ko‘rsatma bering.",
@@ -318,6 +338,8 @@ const roadmaps: Record<
         name: "Yakuniy mini-loyiha",
         lesson:
           "Tayyor ssenariyni bir nechta sinov holatida (oddiy holat, uzun matn yoki bo‘sh/noto‘g‘ri kirish) tekshirib ko‘rish jarayonning ishonchliligini oshiradi.",
+        practiceExercise:
+          "Ssenariy uchun 3 ta test holatini yozing va har birida kutilgan natija bilan haqiqiy natijani solishtiring.",
         task: "Bir boshdan oxirigacha ishlaydigan oddiy avtomatlashtirish ssenariysini sinang.",
         exerciseTip:
           "Avval 1 ta test ma’lumot bilan qo‘lda sinang, keyin takroriy ishga tushirishga o‘tkazing.",
@@ -555,6 +577,9 @@ function RoadmapContent() {
                 <strong>Qisqa dars:</strong> {mod.lesson}
               </p>
               <p className="mt-2 text-sm leading-relaxed text-slate-300">
+                <strong>Amaliy mashq:</strong> {mod.practiceExercise}
+              </p>
+              <p className="mt-2 text-sm leading-relaxed text-slate-300">
                 <strong>Amaliy vazifa:</strong> {mod.task}
               </p>
 
@@ -587,7 +612,7 @@ function RoadmapContent() {
 
                   <div className="rounded-lg border border-slate-800 bg-slate-900/70 p-4">
                     <p className="text-xs font-semibold uppercase tracking-wider text-indigo-300">
-                      Tekshiruv savoli
+                      Bilimni tekshiradigan savol
                     </p>
                     <p className="mt-1.5 font-medium text-white">
                       {mod.quiz.question}
