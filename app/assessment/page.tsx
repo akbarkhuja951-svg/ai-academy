@@ -7,45 +7,75 @@ type Level = "beginner" | "basics" | "builder";
 type Goal = "ai-basics" | "python-ai" | "automation";
 
 const STORAGE_KEY = "ai_academy_assessment_v1";
-const MVP_ACTIVE_GOAL: Goal = "ai-basics";
+const AVAILABLE_GOALS: Goal[] = ["ai-basics", "python-ai"];
 
-type LevelGuidance = {
-  label: string;
+type GuidanceItem = {
   summary: string;
   firstStep: string;
   tip: string;
 };
 
-const levelGuidanceMap: Record<Level, LevelGuidance> = {
-  beginner: {
-    label: "Noldan boshlayman (tajribam yo‘q)",
-    summary:
-      "AI’ni oddiy tilde tushunish, xavfsiz sinab ko‘rish va kundalik kichik vazifalarda yordamchi sifatida ishlatish.",
-    firstStep:
-      "1-modul (Noldan): AI nima qila oladi va nima qila olmaydi — oddiy kundalik savol-javob bilan 3 ta misolni solishtiring.",
-    tip: "Avval mukammal prompt izlamang: oddiy gap yozing va javobni qanday aniqlashtirish mumkinligini ko‘ring.",
+const goalLevelGuidanceMap: Record<
+  "ai-basics" | "python-ai",
+  Record<Level, GuidanceItem>
+> = {
+  "ai-basics": {
+    beginner: {
+      summary:
+        "AI’ni oddiy tilda tushunish, xavfsiz sinab ko‘rish va kundalik kichik vazifalarda yordamchi sifatida ishlatish.",
+      firstStep:
+        "1-modul (Noldan): AI nima qila oladi va nima qila olmaydi — oddiy kundalik savol-javob bilan 3 ta misolni solishtiring.",
+      tip: "Avval mukammal prompt izlamang: oddiy gap yozing va javobni qanday aniqlashtirish mumkinligini ko‘ring.",
+    },
+    basics: {
+      summary:
+        "Tartibsiz tajribani tizimlashtirish, promptga aniq rol/kontekst/format berish va javob sifatini oshirish.",
+      firstStep:
+        "1–2-modul (Asosiy): Oldingi AI javoblaringizdagi eng ko‘p uchragan kamchilikni toping va unga aniq shart qo‘shib qayta yozing.",
+      tip: "Har safar natija o‘rtacha chiqsa, sababini modeldan emas, avval savoldagi noaniqlikdan qidiring.",
+    },
+    builder: {
+      summary:
+        "Tezroq amaliy natijaga o‘tish, ko‘p bosqichli ish oqimlarini (workflow) yig‘ish va takrorlanuvchi vazifalarni standartlashtirish.",
+      firstStep:
+        "1–3-modul (Amaliy tezlashtirilgan): Bitta takrorlanuvchi vazifa uchun 2 bosqichli prompt zanjiri (tahlil -> tayyor natija) tuzing.",
+      tip: "Bir martalik natijada to‘xtab qolmay, uni boshqa kirish ma’lumotlari bilan ham barqaror ishlaydigan shablonga aylantiring.",
+    },
   },
-  basics: {
-    label: "Boshlang‘ich tushuncham bor",
-    summary:
-      "Tartibsiz tajribani tizimlashtirish, promptga aniq rol/kontekst/format berish va javob sifatini oshirish.",
-    firstStep:
-      "1–2-modul (Asosiy): Oldingi AI javoblaringizdagi eng ko‘p uchragan kamchilikni toping va unga aniq shart qo‘shib qayta yozing.",
-    tip: "Har safar natija o‘rtacha chiqsa, sababini modeldan emas, avval savoldagi noaniqlikdan qidiring.",
+  "python-ai": {
+    beginner: {
+      summary:
+        "Dasturlash muhitini o‘rnatish, o‘zgaruvchilar, ro‘yxatlar va sodda funksiyalar orqali Python’ning asosiy mantiqini tushunish.",
+      firstStep:
+        "1-modul (Noldan): Ism va darajani qabul qilib, qisqa salomlashuv qaytaradigan 1 ta sodda funksiya yozib, terminalda ishga tushiring.",
+      tip: "Kodni yodlashga urinmang: har safar 5–10 qatorlik kichik misol yozib, natijani darhol ko‘ring.",
+    },
+    basics: {
+      summary:
+        "Fayl/JSON ma’lumotlar bilan ishlash, xatolarni to‘g‘ri ushlash va AI API orqali matn yuborib javob olishni o‘rganish.",
+      firstStep:
+        "2–3-modul (Asosiy): Oddiy matn yoki JSON faylni o‘qib, natijani ekranga chiqaradigan kichik skript tayyorlang.",
+      tip: "API kalitni kod ichiga yozmang — muhit o‘zgaruvchisidan (`.env`) o‘qishni odat qiling.",
+    },
+    builder: {
+      summary:
+        "AI API’ga ulangan kichik foydali utilita yoki mini-ilovani tez yig‘ish, kirish/chiqishni barqarorlashtirish va kengaytirish.",
+      firstStep:
+        "3–4-modul (Amaliy tezlashtirilgan): Foydalanuvchi matnini qabul qilib, uni xulosalaydigan yoki tasniflaydigan minimal skript/ilova yig‘ing.",
+      tip: "Avval faqat 1 ta kirish va 1 ta aniq chiqish bilan ishlaydigan minimal versiyani ishga tushiring, keyin yangi funksiya qo‘shing.",
+    },
   },
-  builder: {
-    label: "Ozroq kod / vositalar bilan ishlaganman",
-    summary:
-      "Tezroq amaliy natijaga o‘tish, ko‘p bosqichli ish oqimlarini (workflow) yig‘ish va takrorlanuvchi vazifalarni standartlashtirish.",
-    firstStep:
-      "1–3-modul (Amaliy tezlashtirilgan): Bitta takrorlanuvchi vazifa uchun 2 bosqichli prompt zanjiri (tahlil -> tayyor natija) tuzing.",
-    tip: "Bir martalik natijada to‘xtab qolmay, uni boshqa kirish ma’lumotlari bilan ham barqaror ishlaydigan shablonga aylantiring.",
-  },
+};
+
+const levelLabel: Record<Level, string> = {
+  beginner: "Noldan boshlayman (tajribam yo‘q)",
+  basics: "Boshlang‘ich tushuncham bor",
+  builder: "Ozroq kod / vositalar bilan ishlaganman",
 };
 
 export default function AssessmentPage() {
   const [level, setLevel] = useState<Level>("beginner");
-  const [goal, setGoal] = useState<Goal>(MVP_ACTIVE_GOAL);
+  const [goal, setGoal] = useState<Goal>("ai-basics");
   const [submitted, setSubmitted] = useState(false);
 
   const roadmapMap: Record<
@@ -61,8 +91,8 @@ export default function AssessmentPage() {
     "python-ai": {
       title: "Python + AI Ilovalar",
       focus:
-        "Python asoslari, API’lar va sun’iy intellekt bilan ishlaydigan kichik loyihalar.",
-      available: false,
+        "Python asoslari, fayl/JSON ishlov berish, API’lar va AI bilan ishlaydigan kichik loyihalar.",
+      available: true,
     },
     automation: {
       title: "AI Avtomatlashtirish va Agentlar",
@@ -90,7 +120,11 @@ export default function AssessmentPage() {
         setLevel(parsed.level);
       }
 
-      setGoal(MVP_ACTIVE_GOAL);
+      if (parsed.goal && AVAILABLE_GOALS.includes(parsed.goal)) {
+        setGoal(parsed.goal);
+      } else {
+        setGoal("ai-basics");
+      }
 
       if (parsed.submitted) {
         setSubmitted(true);
@@ -102,7 +136,7 @@ export default function AssessmentPage() {
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
-    const activeGoal: Goal = MVP_ACTIVE_GOAL;
+    const activeGoal: Goal = AVAILABLE_GOALS.includes(goal) ? goal : "ai-basics";
     setGoal(activeGoal);
     setSubmitted(true);
     try {
@@ -115,8 +149,11 @@ export default function AssessmentPage() {
     }
   };
 
-  const recommended = roadmapMap[MVP_ACTIVE_GOAL];
-  const currentLevelGuidance = levelGuidanceMap[level];
+  const activeGoalKey: "ai-basics" | "python-ai" = AVAILABLE_GOALS.includes(goal)
+    ? (goal as "ai-basics" | "python-ai")
+    : "ai-basics";
+  const recommended = roadmapMap[activeGoalKey];
+  const currentGuidance = goalLevelGuidanceMap[activeGoalKey][level];
 
   return (
     <main className="min-h-screen bg-slate-950 text-white">
@@ -144,7 +181,7 @@ export default function AssessmentPage() {
           Boshlang‘ich daraja va maqsadni aniqlash
         </h1>
         <p className="mt-3 text-slate-400">
-          Tanlagan darajangizga qarab boshlang‘ich yondashuv va birinchi qadam moslashtiriladi. Natija brauzerda saqlanadi.
+          Darajangiz va tanlagan faol yo‘nalishingizga qarab shaxsiy tavsiya va birinchi qadam shakllantiriladi. Natija brauzerda saqlanadi.
         </p>
 
         <form
@@ -170,7 +207,7 @@ export default function AssessmentPage() {
                       : "border-slate-800 bg-slate-950/60 text-slate-300 hover:border-slate-700"
                   }`}
                 >
-                  {levelGuidanceMap[item].label}
+                  {levelLabel[item]}
                 </button>
               ))}
             </div>
@@ -178,7 +215,7 @@ export default function AssessmentPage() {
 
           <div>
             <label className="block text-base font-semibold text-white">
-              2. MVP yo‘nalishi (hozircha faol)
+              2. Qaysi yo‘nalishni tanlaysiz?
             </label>
             <div className="mt-3 grid gap-3">
               {(["ai-basics", "python-ai", "automation"] as Goal[]).map(
@@ -212,7 +249,7 @@ export default function AssessmentPage() {
                             : "bg-slate-800 text-slate-400"
                         }`}
                       >
-                        {info.available ? "MVP faol" : "Keyingi bosqich"}
+                        {info.available ? "Faol" : "Keyingi bosqich"}
                       </span>
                     </button>
                   );
@@ -238,21 +275,23 @@ export default function AssessmentPage() {
               {recommended.title}
             </h2>
             <p className="mt-2 text-sm text-slate-300">
-              <strong>Daraja:</strong> {currentLevelGuidance.label}
+              <strong>Daraja:</strong> {levelLabel[level]}
             </p>
             <p className="mt-2 text-sm text-slate-300">
-              <strong>Darajaga mos yondashuv:</strong>{" "}
-              {currentLevelGuidance.summary}
+              <strong>Yo‘nalish maqsadi:</strong> {recommended.focus}
+            </p>
+            <p className="mt-2 text-sm text-slate-300">
+              <strong>Darajaga mos yondashuv:</strong> {currentGuidance.summary}
             </p>
             <div className="mt-4 rounded-xl border border-slate-800 bg-slate-900/80 p-4 text-sm text-indigo-200">
-              <strong>Birinchi qadam:</strong> {currentLevelGuidance.firstStep}
+              <strong>Birinchi qadam:</strong> {currentGuidance.firstStep}
             </div>
             <p className="mt-3 text-xs leading-relaxed text-slate-400">
-              <strong>Tavsiya:</strong> {currentLevelGuidance.tip}
+              <strong>Tavsiya:</strong> {currentGuidance.tip}
             </p>
             <div className="mt-6">
               <Link
-                href={`/roadmap?goal=${MVP_ACTIVE_GOAL}&level=${level}`}
+                href={`/roadmap?goal=${activeGoalKey}&level=${level}`}
                 className="inline-block rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white hover:bg-indigo-500"
               >
                 O‘quv yo‘l xaritasini ochish →
