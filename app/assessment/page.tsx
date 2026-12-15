@@ -7,7 +7,7 @@ type Level = "beginner" | "basics" | "builder";
 type Goal = "ai-basics" | "python-ai" | "automation";
 
 const STORAGE_KEY = "ai_academy_assessment_v1";
-const AVAILABLE_GOALS: Goal[] = ["ai-basics", "python-ai"];
+const AVAILABLE_GOALS: Goal[] = ["ai-basics", "python-ai", "automation"];
 
 type GuidanceItem = {
   summary: string;
@@ -15,10 +15,7 @@ type GuidanceItem = {
   tip: string;
 };
 
-const goalLevelGuidanceMap: Record<
-  "ai-basics" | "python-ai",
-  Record<Level, GuidanceItem>
-> = {
+const goalLevelGuidanceMap: Record<Goal, Record<Level, GuidanceItem>> = {
   "ai-basics": {
     beginner: {
       summary:
@@ -65,6 +62,29 @@ const goalLevelGuidanceMap: Record<
       tip: "Avval faqat 1 ta kirish va 1 ta aniq chiqish bilan ishlaydigan minimal versiyani ishga tushiring, keyin yangi funksiya qo‘shing.",
     },
   },
+  automation: {
+    beginner: {
+      summary:
+        "Jarayonlarni avtomatlashtirish mantiqini tushunish: qanday hodisa (trigger) jarayonni boshlashi va qadamlar qanday ketma-ket ishlashini ko‘rish.",
+      firstStep:
+        "1-modul (Noldan): Kundalik takrorlanadigan 1 ta vazifani tanlab, «Hodisa -> Kirish -> AI ishlovi -> Natija» sxemasini qog‘oz yoki matnda yozing.",
+      tip: "Avval murakkab agent emas, faqat 2–3 qadamli oddiy avtomatlashtirish zanjiridan boshlang.",
+    },
+    basics: {
+      summary:
+        "Kiruvchi ma’lumotlarni filtrlash, AI bosqichiga aniq format berish va murojaat/xabarlarni tartibli tasniflashni o‘rganish.",
+      firstStep:
+        "2–3-modul (Asosiy): Kiruvchi matnni tozalash va uni aniq toifalarga (masalan, Savol / Muammo / Taklif) ajratadigan prompt qoidasini tuzing.",
+      tip: "Bo‘sh yoki keraksiz ma’lumotlarni oldindan filtrlash ham xatolarni, ham ortiqcha ishlovni kamaytiradi.",
+    },
+    builder: {
+      summary:
+        "To‘liq ssenariy (workflow) va agent mantiqini sinash, turli test holatlarida tekshirish hamda barqaror ishlashini ta’minlash.",
+      firstStep:
+        "3–4-modul (Amaliy tezlashtirilgan): Tayyor ssenariyni kamida 3 xil kirish (oddiy holat, uzun matn, noto‘g‘ri/bo‘sh kirish) bilan tekshirib ko‘ring.",
+      tip: "Avtomatik ishga tushirishdan oldin har bir bosqichni alohida test ma’lumot bilan qo‘lda sinab oling.",
+    },
+  },
 };
 
 const levelLabel: Record<Level, string> = {
@@ -98,7 +118,7 @@ export default function AssessmentPage() {
       title: "AI Avtomatlashtirish va Agentlar",
       focus:
         "Jarayonlarni avtomatlashtirish, ma’lumot oqimlari va amaliy bot/workflow loyihalari.",
-      available: false,
+      available: true,
     },
   };
 
@@ -149,9 +169,7 @@ export default function AssessmentPage() {
     }
   };
 
-  const activeGoalKey: "ai-basics" | "python-ai" = AVAILABLE_GOALS.includes(goal)
-    ? (goal as "ai-basics" | "python-ai")
-    : "ai-basics";
+  const activeGoalKey: Goal = AVAILABLE_GOALS.includes(goal) ? goal : "ai-basics";
   const recommended = roadmapMap[activeGoalKey];
   const currentGuidance = goalLevelGuidanceMap[activeGoalKey][level];
 
@@ -181,7 +199,7 @@ export default function AssessmentPage() {
           Boshlang‘ich daraja va maqsadni aniqlash
         </h1>
         <p className="mt-3 text-slate-400">
-          Darajangiz va tanlagan faol yo‘nalishingizga qarab shaxsiy tavsiya va birinchi qadam shakllantiriladi. Natija brauzerda saqlanadi.
+          Darajangiz va tanlagan yo‘nalishingizga qarab shaxsiy tavsiya va birinchi qadam shakllantiriladi. Natija brauzerda saqlanadi.
         </p>
 
         <form
