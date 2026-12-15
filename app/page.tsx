@@ -4,23 +4,23 @@ export default function Home() {
   const steps = [
     {
       badge: "01",
-      title: "1. Learn",
-      desc: "AI Tutor, individual o‘quv yo‘li va saralangan video darslar orqali mustahkam nazariy asos oling.",
+      title: "1. O‘rganish",
+      desc: "Qisqa darslar, aniq tushunchalar va darajangizga mos yo‘l xaritasi orqali mustahkam asos oling.",
     },
     {
       badge: "02",
-      title: "2. Build",
-      desc: "Amaliy mashqlar va real muammolarga asoslangan loyihalar qurib, tajriba to‘plang.",
+      title: "2. Yaratish",
+      desc: "Amaliy mashqlar, tayyor promptlar va mini-loyihalar orqali ko‘nikmalarni real vazifalarda qo‘llang.",
     },
     {
       badge: "03",
-      title: "3. Earn",
-      desc: "Tayyorlik darajangizga mos simulyatsion va amaliy topshiriqlar bilan natija ko‘rsating.",
+      title: "3. Sinash",
+      desc: "Har modul yakunida tekshiruv savollari bilan bilimingizni sinab, natijani darhol ko‘ring.",
     },
     {
       badge: "04",
-      title: "4. Get Hired",
-      desc: "Tasdiqlangan ko‘nikmalar va amaliy portfelingiz bilan ish beruvchilar oldida ajralib turing.",
+      title: "4. Natija",
+      desc: "Bajarilgan modullar va amaliy ish oqimlari yordamida barqaror kundalik yoki ish natijasiga erishing.",
     },
   ];
 
@@ -42,7 +42,7 @@ export default function Home() {
               href="/assessment"
               className="rounded-lg bg-indigo-600 px-4 py-2 font-semibold text-white transition hover:bg-indigo-500"
             >
-              Assessment
+              Darajani aniqlash
             </Link>
           </nav>
         </div>
@@ -59,9 +59,9 @@ export default function Home() {
         </h1>
 
         <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-400">
-          Darajangizni aniqlang, o‘zingizga mos yo‘nalishni tanlang va
-          bosqichma-bosqich o‘quv yo‘l xaritasi bo‘yicha amaliy loyihalar
-          qurib boring.
+          Darajangizni aniqlang, o‘zingizga mos bosqichni tanlang va
+          bosqichma-bosqich o‘quv yo‘l xaritasi bo‘yicha amaliy mashqlar
+          bajarib boring.
         </p>
 
         <div className="mt-8 flex flex-wrap gap-4">
@@ -75,7 +75,7 @@ export default function Home() {
             href="/assessment"
             className="rounded-xl border border-slate-700 bg-slate-900/60 px-6 py-3.5 text-sm font-semibold text-slate-200 transition hover:border-slate-500 hover:bg-slate-900"
           >
-            AI Assessment’dan o‘tish
+            Darajani aniqlashdan o‘tish
           </Link>
         </div>
 
