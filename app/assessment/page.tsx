@@ -7,15 +7,16 @@ type Level = "beginner" | "basics" | "builder";
 type Goal = "ai-basics" | "python-ai" | "automation";
 
 const STORAGE_KEY = "ai_academy_assessment_v1";
+const MVP_ACTIVE_GOAL: Goal = "ai-basics";
 
 export default function AssessmentPage() {
   const [level, setLevel] = useState<Level>("beginner");
-  const [goal, setGoal] = useState<Goal>("ai-basics");
+  const [goal, setGoal] = useState<Goal>(MVP_ACTIVE_GOAL);
   const [submitted, setSubmitted] = useState(false);
 
   const roadmapMap: Record<
     Goal,
-    { title: string; focus: string; firstStep: string }
+    { title: string; focus: string; firstStep: string; available: boolean }
   > = {
     "ai-basics": {
       title: "AI Asoslari va Amaliy Prompt / Ish oqimlari",
@@ -23,6 +24,7 @@ export default function AssessmentPage() {
         "AI’ni kundalik va ish vazifalarida to‘g‘ri qo‘llash, tahlil va natija olish.",
       firstStep:
         "1-modul: AI qanday ishlaydi va samarali so‘rov (prompt) tuzish.",
+      available: true,
     },
     "python-ai": {
       title: "Python + AI Ilovalar",
@@ -30,6 +32,7 @@ export default function AssessmentPage() {
         "Python asoslari, API’lar va sun’iy intellekt bilan ishlaydigan kichik loyihalar.",
       firstStep:
         "1-modul: Muhit tayyorlash, o‘zgaruvchilar, funksiyalar va birinchi skript.",
+      available: false,
     },
     automation: {
       title: "AI Avtomatlashtirish va Agentlar",
@@ -37,6 +40,7 @@ export default function AssessmentPage() {
         "Jarayonlarni avtomatlashtirish, ma’lumot oqimlari va amaliy bot/workflow loyihalari.",
       firstStep:
         "1-modul: Avtomatlashtirish mantiqi, triggerlar va oddiy ssenariy.",
+      available: false,
     },
   };
 
@@ -63,13 +67,10 @@ export default function AssessmentPage() {
       ) {
         setLevel(parsed.level);
       }
-      if (
-        parsed.goal === "ai-basics" ||
-        parsed.goal === "python-ai" ||
-        parsed.goal === "automation"
-      ) {
-        setGoal(parsed.goal);
-      }
+
+      // MVP doirasida faqat ai-basics faol
+      setGoal(MVP_ACTIVE_GOAL);
+
       if (parsed.submitted) {
         setSubmitted(true);
       }
@@ -80,18 +81,20 @@ export default function AssessmentPage() {
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
+    const activeGoal: Goal = MVP_ACTIVE_GOAL;
+    setGoal(activeGoal);
     setSubmitted(true);
     try {
       window.localStorage.setItem(
         STORAGE_KEY,
-        JSON.stringify({ level, goal, submitted: true })
+        JSON.stringify({ level, goal: activeGoal, submitted: true })
       );
     } catch {
       // localStorage yozishda xato bo'lsa jim o'tkazib yuboramiz
     }
   };
 
-  const recommended = roadmapMap[goal];
+  const recommended = roadmapMap[MVP_ACTIVE_GOAL];
 
   return (
     <main className="min-h-screen bg-slate-950 text-white">
@@ -119,7 +122,7 @@ export default function AssessmentPage() {
           Boshlang‘ich daraja va maqsadni aniqlash
         </h1>
         <p className="mt-3 text-slate-400">
-          Javoblaringiz asosida sizga mos boshlang‘ich o‘quv yo‘nalishi va birinchi qadam tavsiya qilinadi. Natija brauzerda saqlanadi.
+          MVP bosqichida asosiy yo‘nalish — <strong>AI Asoslari</strong> to‘liq ishlab chiqilmoqda. Darajangizni tanlang va shaxsiy tavsiyani saqlang.
         </p>
 
         <form
@@ -153,27 +156,45 @@ export default function AssessmentPage() {
 
           <div>
             <label className="block text-base font-semibold text-white">
-              2. Qaysi yo‘nalish sizga ko‘proq qiziq?
+              2. MVP yo‘nalishi (hozircha faol)
             </label>
             <div className="mt-3 grid gap-3">
               {(["ai-basics", "python-ai", "automation"] as Goal[]).map(
-                (item) => (
-                  <button
-                    type="button"
-                    key={item}
-                    onClick={() => {
-                      setGoal(item);
-                      setSubmitted(false);
-                    }}
-                    className={`rounded-xl border px-4 py-3 text-left text-sm transition ${
-                      goal === item
-                        ? "border-indigo-500 bg-indigo-600/20 text-white"
-                        : "border-slate-800 bg-slate-950/60 text-slate-300 hover:border-slate-700"
-                    }`}
-                  >
-                    {roadmapMap[item].title}
-                  </button>
-                )
+                (item) => {
+                  const info = roadmapMap[item];
+                  const isSelected = goal === item && info.available;
+
+                  return (
+                    <button
+                      type="button"
+                      key={item}
+                      disabled={!info.available}
+                      onClick={() => {
+                        if (!info.available) return;
+                        setGoal(item);
+                        setSubmitted(false);
+                      }}
+                      className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left text-sm transition ${
+                        !info.available
+                          ? "cursor-not-allowed border-slate-800/70 bg-slate-950/40 text-slate-500 opacity-70"
+                          : isSelected
+                          ? "border-indigo-500 bg-indigo-600/20 text-white"
+                          : "border-slate-800 bg-slate-950/60 text-slate-300 hover:border-slate-700"
+                      }`}
+                    >
+                      <span>{info.title}</span>
+                      <span
+                        className={`rounded-md px-2 py-0.5 text-xs ${
+                          info.available
+                            ? "bg-indigo-500/20 text-indigo-300"
+                            : "bg-slate-800 text-slate-400"
+                        }`}
+                      >
+                        {info.available ? "MVP faol" : "Keyingi bosqich"}
+                      </span>
+                    </button>
+                  );
+                }
               )}
             </div>
           </div>
@@ -203,7 +224,7 @@ export default function AssessmentPage() {
             </div>
             <div className="mt-6">
               <Link
-                href={`/roadmap?goal=${goal}&level=${level}`}
+                href={`/roadmap?goal=${MVP_ACTIVE_GOAL}&level=${level}`}
                 className="inline-block rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white hover:bg-indigo-500"
               >
                 O‘quv yo‘l xaritasini ochish →
