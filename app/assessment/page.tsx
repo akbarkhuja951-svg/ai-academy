@@ -9,6 +9,40 @@ type Goal = "ai-basics" | "python-ai" | "automation";
 const STORAGE_KEY = "ai_academy_assessment_v1";
 const MVP_ACTIVE_GOAL: Goal = "ai-basics";
 
+type LevelGuidance = {
+  label: string;
+  summary: string;
+  firstStep: string;
+  tip: string;
+};
+
+const levelGuidanceMap: Record<Level, LevelGuidance> = {
+  beginner: {
+    label: "Noldan boshlayman (tajribam yo‘q)",
+    summary:
+      "AI’ni oddiy tilde tushunish, xavfsiz sinab ko‘rish va kundalik kichik vazifalarda yordamchi sifatida ishlatish.",
+    firstStep:
+      "1-modul (Noldan): AI nima qila oladi va nima qila olmaydi — oddiy kundalik savol-javob bilan 3 ta misolni solishtiring.",
+    tip: "Avval mukammal prompt izlamang: oddiy gap yozing va javobni qanday aniqlashtirish mumkinligini ko‘ring.",
+  },
+  basics: {
+    label: "Boshlang‘ich tushuncham bor",
+    summary:
+      "Tartibsiz tajribani tizimlashtirish, promptga aniq rol/kontekst/format berish va javob sifatini oshirish.",
+    firstStep:
+      "1–2-modul (Asosiy): Oldingi AI javoblaringizdagi eng ko‘p uchragan kamchilikni toping va unga aniq shart qo‘shib qayta yozing.",
+    tip: "Har safar natija o‘rtacha chiqsa, sababini modeldan emas, avval savoldagi noaniqlikdan qidiring.",
+  },
+  builder: {
+    label: "Ozroq kod / vositalar bilan ishlaganman",
+    summary:
+      "Tezroq amaliy natijaga o‘tish, ko‘p bosqichli ish oqimlarini (workflow) yig‘ish va takrorlanuvchi vazifalarni standartlashtirish.",
+    firstStep:
+      "1–3-modul (Amaliy tezlashtirilgan): Bitta takrorlanuvchi vazifa uchun 2 bosqichli prompt zanjiri (tahlil -> tayyor natija) tuzing.",
+    tip: "Bir martalik natijada to‘xtab qolmay, uni boshqa kirish ma’lumotlari bilan ham barqaror ishlaydigan shablonga aylantiring.",
+  },
+};
+
 export default function AssessmentPage() {
   const [level, setLevel] = useState<Level>("beginner");
   const [goal, setGoal] = useState<Goal>(MVP_ACTIVE_GOAL);
@@ -16,38 +50,26 @@ export default function AssessmentPage() {
 
   const roadmapMap: Record<
     Goal,
-    { title: string; focus: string; firstStep: string; available: boolean }
+    { title: string; focus: string; available: boolean }
   > = {
     "ai-basics": {
       title: "AI Asoslari va Amaliy Prompt / Ish oqimlari",
       focus:
         "AI’ni kundalik va ish vazifalarida to‘g‘ri qo‘llash, tahlil va natija olish.",
-      firstStep:
-        "1-modul: AI qanday ishlaydi va samarali so‘rov (prompt) tuzish.",
       available: true,
     },
     "python-ai": {
       title: "Python + AI Ilovalar",
       focus:
         "Python asoslari, API’lar va sun’iy intellekt bilan ishlaydigan kichik loyihalar.",
-      firstStep:
-        "1-modul: Muhit tayyorlash, o‘zgaruvchilar, funksiyalar va birinchi skript.",
       available: false,
     },
     automation: {
       title: "AI Avtomatlashtirish va Agentlar",
       focus:
         "Jarayonlarni avtomatlashtirish, ma’lumot oqimlari va amaliy bot/workflow loyihalari.",
-      firstStep:
-        "1-modul: Avtomatlashtirish mantiqi, triggerlar va oddiy ssenariy.",
       available: false,
     },
-  };
-
-  const levelLabel: Record<Level, string> = {
-    beginner: "Noldan boshlayman (tajribam yo‘q)",
-    basics: "Boshlang‘ich tushuncham bor",
-    builder: "Ozroq kod / vositalar bilan ishlaganman",
   };
 
   useEffect(() => {
@@ -68,7 +90,6 @@ export default function AssessmentPage() {
         setLevel(parsed.level);
       }
 
-      // MVP doirasida faqat ai-basics faol
       setGoal(MVP_ACTIVE_GOAL);
 
       if (parsed.submitted) {
@@ -95,6 +116,7 @@ export default function AssessmentPage() {
   };
 
   const recommended = roadmapMap[MVP_ACTIVE_GOAL];
+  const currentLevelGuidance = levelGuidanceMap[level];
 
   return (
     <main className="min-h-screen bg-slate-950 text-white">
@@ -122,7 +144,7 @@ export default function AssessmentPage() {
           Boshlang‘ich daraja va maqsadni aniqlash
         </h1>
         <p className="mt-3 text-slate-400">
-          MVP bosqichida asosiy yo‘nalish — <strong>AI Asoslari</strong> to‘liq ishlab chiqilmoqda. Darajangizni tanlang va shaxsiy tavsiyani saqlang.
+          Tanlagan darajangizga qarab boshlang‘ich yondashuv va birinchi qadam moslashtiriladi. Natija brauzerda saqlanadi.
         </p>
 
         <form
@@ -148,7 +170,7 @@ export default function AssessmentPage() {
                       : "border-slate-800 bg-slate-950/60 text-slate-300 hover:border-slate-700"
                   }`}
                 >
-                  {levelLabel[item]}
+                  {levelGuidanceMap[item].label}
                 </button>
               ))}
             </div>
@@ -216,12 +238,18 @@ export default function AssessmentPage() {
               {recommended.title}
             </h2>
             <p className="mt-2 text-sm text-slate-300">
-              <strong>Daraja:</strong> {levelLabel[level]}
+              <strong>Daraja:</strong> {currentLevelGuidance.label}
             </p>
-            <p className="mt-2 text-sm text-slate-300">{recommended.focus}</p>
+            <p className="mt-2 text-sm text-slate-300">
+              <strong>Darajaga mos yondashuv:</strong>{" "}
+              {currentLevelGuidance.summary}
+            </p>
             <div className="mt-4 rounded-xl border border-slate-800 bg-slate-900/80 p-4 text-sm text-indigo-200">
-              <strong>Birinchi qadam:</strong> {recommended.firstStep}
+              <strong>Birinchi qadam:</strong> {currentLevelGuidance.firstStep}
             </div>
+            <p className="mt-3 text-xs leading-relaxed text-slate-400">
+              <strong>Tavsiya:</strong> {currentLevelGuidance.tip}
+            </p>
             <div className="mt-6">
               <Link
                 href={`/roadmap?goal=${MVP_ACTIVE_GOAL}&level=${level}`}
