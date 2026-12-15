@@ -439,6 +439,14 @@ function RoadmapContent() {
     {}
   );
 
+  const saveCompletedToStorage = (nextIds: string[]) => {
+    try {
+      window.localStorage.setItem(COMPLETED_KEY, JSON.stringify(nextIds));
+    } catch {
+      // xato bo'lsa jim o'tkazib yuboramiz
+    }
+  };
+
   useEffect(() => {
     let savedGoal: GoalKey | null = null;
     let savedLevel: LevelKey | null = null;
@@ -486,12 +494,7 @@ function RoadmapContent() {
         ? prev.filter((item) => item !== moduleKey)
         : [...prev, moduleKey];
 
-      try {
-        window.localStorage.setItem(COMPLETED_KEY, JSON.stringify(next));
-      } catch {
-        // xato bo'lsa jim o'tkazib yuboramiz
-      }
-
+      saveCompletedToStorage(next);
       return next;
     });
   };
@@ -518,11 +521,24 @@ function RoadmapContent() {
     }
   };
 
-  const handleSelectAnswer = (moduleKey: string, optionIdx: number) => {
+  const handleSelectAnswer = (
+    moduleKey: string,
+    optionIdx: number,
+    correctIndex: number
+  ) => {
     setSelectedAnswers((prev) => ({
       ...prev,
       [moduleKey]: optionIdx,
     }));
+
+    if (optionIdx === correctIndex) {
+      setCompletedIds((prev) => {
+        if (prev.includes(moduleKey)) return prev;
+        const next = [...prev, moduleKey];
+        saveCompletedToStorage(next);
+        return next;
+      });
+    }
   };
 
   const currentCompletedCount = current.modules.filter((_, idx) =>
@@ -681,7 +697,13 @@ function RoadmapContent() {
                           <button
                             type="button"
                             key={opt}
-                            onClick={() => handleSelectAnswer(moduleKey, optIdx)}
+                            onClick={() =>
+                              handleSelectAnswer(
+                                moduleKey,
+                                optIdx,
+                                mod.quiz.correctIndex
+                              )
+                            }
                             className={`rounded-lg border px-3.5 py-2.5 text-left text-xs transition ${
                               isPicked
                                 ? optIdx === mod.quiz.correctIndex
@@ -706,7 +728,7 @@ function RoadmapContent() {
                       >
                         <strong>
                           {isCorrect
-                            ? "Natija: To‘g‘ri!"
+                            ? "Natija: To‘g‘ri! Modul bajarilgan sifatida saqlandi."
                             : "Natija: Qayta urinib ko‘ring."}
                         </strong>{" "}
                         {mod.quiz.explanation}
