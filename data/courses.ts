@@ -19,12 +19,17 @@ export type ModuleItem = {
   name: LocalizedText;
   objective: LocalizedText;
   lesson: LocalizedText;
+  badVsGoodPrompt: {
+    bad: LocalizedText;
+    good: LocalizedText;
+  };
   example: LocalizedText;
   practiceExercise: LocalizedText;
   task: LocalizedText;
+  selfCheckCriteria: LocalizedStringArray;
   exerciseTip: LocalizedText;
   samplePrompt: LocalizedText;
-  quiz: QuizItem;
+  quizzes: QuizItem[];
 };
 
 export type CourseRoadmap = {
@@ -57,14 +62,14 @@ export const capstoneTemplates: Record<
 > = {
   "ai-basics": {
     "weekly-plan": {
-      uz: "1-kun (Dushanba): AI kuchli tomonlari va cheklovlarini 3 ta misolda tekshirish.\n2-kun (Chorshanba): Kundalik vazifalar uchun rol + kontekst + format asosida 3 ta prompt yozish.\n3-kun (Juma): Katta matnni 5 ta asosiy fikrga ajratib, 3 qadamli reja tuzish.\n4-kun (Yakshanba): Haftalik rejalashtirish shablonini real vazifalarda sinash.",
-      ru: "День 1 (Понедельник): Проверить сильные стороны и ограничения ИИ на 3 примерах.\nДень 2 (Среда): Написать 3 промпта по формуле роль + контекст + формат для ежедневных задач.\nДень 3 (Пятница): Разбить большой текст на 5 главных мыслей и составить план из 3 шагов.\nДень 4 (Воскресенье): Протестировать шаблон недельного планирования на реальных задачах.",
-      en: "Day 1 (Monday): Test AI strengths and limitations across 3 examples.\nDay 2 (Wednesday): Write 3 prompts using role + context + format for daily tasks.\nDay 3 (Friday): Distill a long text into 5 key points and a 3-step action plan.\nDay 4 (Sunday): Test your weekly planning template on real tasks.",
+      uz: "Dushanba (1-kun): AI nima qila oladi va qayerda adashishini 3 ta misolda solishtirish; tekshiriladigan faktlarni ajratish.\nSeshanba (2-kun): «Menga reja tuzib ber» kabi noaniq so‘rovni vazifa + kontekst + cheklov + javob shakli bilan yaxshilash.\nChorshanba (3-kun): Rol berishni qo‘shimcha kontekst sifatida qo‘llab, 2 ta kundalik vazifa uchun aniq so‘rov tuzish.\nPayshanba (4-kun): Shubhali yoki faktli javobni tekshirish ro‘yxatini (nimani va qayerdan tekshirish) tuzish; maxfiy ma’lumot kiritmaslik.\nJuma (5-kun): Katta matndan 5 ta asosiy fikr ajratib, 3 qadamli amaliy harakat rejasiga o‘tkazish.\nShanba–Yakshanba (6–7-kun): Haftalik o‘quv rejasini yoki 3 ta qayta ishlatiladigan promptdan iborat to‘plamni yakunlash va sinash.",
+      ru: "Понедельник (День 1): Сравнить возможности и ошибки ИИ на 3 примерах; выделить факты для проверки.\nВторник (День 2): Улучшить расплывчатый запрос «Составь план», добавив задачу, контекст, ограничения и формат ответа.\nСреда (День 3): Использовать роль как дополнительный контекст и составить 2 чётких запроса для повседневных задач.\nЧетверг (День 4): Составить чек-лист проверки спорных/фактических ответов (что и где проверять); не вводить конфиденциальные данные.\nПятница (День 5): Выделить 5 главных мыслей из длинного текста и перевести их в 3 шага действий.\nСуббота–Воскресенье (Дни 6–7): Завершить и проверить недельный план обучения или набор из 3 переиспользуемых промптов.",
+      en: "Monday (Day 1): Compare AI strengths and errors on 3 examples; identify factual claims to verify.\nTuesday (Day 2): Upgrade a vague prompt like «Make a plan» with task, context, constraints, and output format.\nWednesday (Day 3): Use role as added context and write 2 clear prompts for everyday tasks.\nThursday (Day 4): Build a verification checklist (what and where to check); avoid sensitive data.\nFriday (Day 5): Distill 5 key points from a long text and turn them into 3 action steps.\nSaturday–Sunday (Days 6–7): Finish and test your weekly study plan or a pack of 3 reusable prompts.",
     },
     "prompt-pack": {
-      uz: "1. Reja tuzuvchi prompt: «Sen o‘quv metodistisan. Menga 7 kunlik, kuniga 45 daqiqalik o‘quv jadvalini jadval ko‘rinishida tuzib ber.»\n2. Matn xulosalovchi prompt: «Quyidagi matndan 5 ta eng muhim fikrni ajrat va bugun bajariladigan 3 ta aniq qadam yoz.»\n3. Vazifa tartiblovchi prompt: «Quyidagi vazifalarimni Muhim / O‘rtacha / Keyinroq guruhlariga ajratib, 1-navbatdagi ishni ko‘rsat.»",
-      ru: "1. Промпт для плана: «Ты методист обучения. Составь мне учебный план на 7 дней по 45 минут в день в виде таблицы.»\n2. Промпт для резюме: «Выдели 5 главных мыслей из текста ниже и напиши 3 конкретных шага на сегодня.»\n3. Промпт для приоритетов: «Раздели мои задачи на Важно / Средне / Позже и покажи задачу №1 на сегодня.»",
-      en: "1. Planning prompt: «Act as a learning designer. Create a 7-day study schedule at 45 minutes/day in table format.»\n2. Summarizing prompt: «Extract 5 key ideas from the text below and write 3 concrete actions for today.»\n3. Prioritizing prompt: «Sort my tasks into High / Medium / Later and highlight the #1 task to start with.»",
+      uz: "1. Reja va tartib prompti: «Menga 7 kunlik o‘quv rejasini tuzib ber. Kontekst: men AI asoslarini o‘rganayotgan boshlovchiman, kuniga 40 daqiqa vaqtim bor. Cheklov: murakkab texnik atamalarsiz, har kungi vazifa aniq bo‘lsin. Javob shakli: Kun — Mavzu — Amaliy mashq ustunlaridan iborat jadval.»\n2. Xulosa va tekshiruv prompti: «Quyidagi matndan 5 ta asosiy fikrni ajrat, keyin qaysi 2 ta fikrni ishonchli manbadan tekshirish kerakligini alohida ko‘rsat: [matnni shu yerga qo‘ying]»\n3. Kundalik vazifa prompti: «Quyidagi vazifalar ro‘yxatini (shaxsiy/maxfiy ma’lumotlarsiz) Muhim / O‘rtacha / Keyinroq guruhlariga bo‘lib, bugun boshlanadigan 1-ishni ko‘rsat: [vazifalar ro‘yxati]»",
+      ru: "1. Промпт для плана: «Составь учебный план на 7 дней. Контекст: я новичок в основах ИИ, есть 40 минут в день. Ограничения: без сложных терминов, конкретное задание на каждый день. Формат: таблица со столбцами День — Тема — Практика.»\n2. Промпт для резюме и проверки: «Выдели 5 главных мыслей из текста ниже и отдельно укажи, какие 2 утверждения нужно проверить по надёжному источнику: [вставьте текст]»\n3. Промпт для задач: «Раздели список задач (без личных и конфиденциальных данных) на Важно / Средне / Позже и покажи задачу №1 на сегодня: [список задач]»",
+      en: "1. Planning prompt: «Create a 7-day study plan. Context: I’m learning AI basics from scratch with 40 minutes/day. Constraints: avoid heavy jargon, keep each day’s task concrete. Format: table with columns Day — Topic — Practice.»\n2. Summary & check prompt: «Extract 5 key points from the text below, then list which 2 claims should be verified against a reliable source: [paste text]»\n3. Task triage prompt: «Group this task list (no personal or sensitive data) into High / Medium / Later and highlight task #1 to start today: [task list]»",
     },
   },
   "python-ai": {
@@ -101,302 +106,666 @@ export const roadmaps: Record<GoalKey, CourseRoadmap> = {
       en: "AI Foundations & Practical Prompts / Workflows",
     },
     subtitle: {
-      uz: "Kundalik vazifalar, matn, tahlil va rejalashtirishda AI vositalaridan samarali foydalanish.",
-      ru: "Эффективное использование ИИ для повседневных задач, текстов, анализа и планирования.",
-      en: "Using AI effectively for daily tasks, writing, analysis, and planning.",
+      uz: "Kundalik o‘qish va ish vazifalarida AI’ni to‘g‘ri tushunish, aniq so‘rov berish, xavfsiz tekshirish va muntazam ish tartibiga kiritish.",
+      ru: "Понимание ИИ, точные запросы, безопасная проверка и регулярный рабочий порядок для повседневных задач.",
+      en: "Understanding AI, clear prompts, safe verification, and repeatable daily workflows.",
     },
     modules: [
       {
         stepNumber: 1,
         name: {
-          uz: "AI qanday ishlaydi va asosiy tushunchalar",
-          ru: "Как работает ИИ и базовые понятия",
-          en: "How AI works & core concepts",
+          uz: "AI nima qila oladi va qayerda adashadi?",
+          ru: "Что умеет ИИ и где он ошибается?",
+          en: "What can AI do and where does it make mistakes?",
         },
         objective: {
-          uz: "AI modelining kuchli tomonlari va cheklovlarini farqlash hamda javoblarni xavfsiz tekshirish odatini shakllantirish.",
-          ru: "Различать сильные стороны и ограничения моделей ИИ и выработать привычку проверять ответы.",
-          en: "Distinguish AI strengths and limits and build a habit of verifying outputs.",
+          uz: "Dars oxirida o‘quvchi AI matn yaratishi, ma’lumotni umumlashtirishi va g‘oya berishini tushunadi hamda AI ishonchli ohangda xato javob berishi mumkinligini bilib, javobning qaysi qismini tekshirish kerakligini ajrata oladi.",
+          ru: "К концу урока ученик понимает, что ИИ создаёт тексты, обобщает информацию и даёт идеи, знает о возможности уверенных ошибок и умеет выделять, что нужно проверить.",
+          en: "By the end of the lesson, learners understand AI drafts text, summarizes information, and generates ideas, know it can state errors confidently, and identify what needs verification.",
         },
         lesson: {
-          uz: "Til modellari matndagi naqsh va ehtimolliklarga tayanib javob tuzadi. Ular g‘oya berish, qoralama yozish va matnni qayta ishlashda juda tez ishlaydi, lekin fakt, sana, raqam yoki huquqiy/tibbiy jihatlarni tekshirish har doim sizning vazifangizdir.",
-          ru: "Языковые модели строят ответы на основе закономерностей и вероятностей. Они быстро помогают с идеями, черновиками и обработкой текста, но проверка фактов, дат, цифр и важных деталей всегда остаётся за вами.",
-          en: "Language models generate responses based on patterns and probabilities. They are fast for brainstorming, drafting, and text processing, but verifying facts, dates, numbers, and high-stakes details is always your job.",
+          uz: "AI matn yaratish, uzun ma’lumotni qisqartirib umumlashtirish va ilk g‘oyalar berishda juda foydali yordamchi. Lekin u har doim ham to‘g‘ri fakt aytavermaydi — ba’zida ishonchli va silliq ohangda xato ma’lumot yoki noaniq tafsilot berishi mumkin. Shuning uchun javobdagi umumiy g‘oya bilan tekshirilishi shart bo‘lgan aniq da’vo/faktni ajratish kerak.",
+          ru: "ИИ хорошо помогает писать черновики, сжимать информацию и предлагать идеи. Но он не всегда выдаёт точные факты — иногда может уверенно ошибиться или добавить неточность. Поэтому важно отделять общие идеи от конкретных утверждений, требующих проверки.",
+          en: "AI is great for drafting text, summarizing information, and brainstorming. Yet it does not guarantee factual accuracy—sometimes it states errors or guesses with a confident tone. Separate general ideas from specific claims that require checking.",
+        },
+        badVsGoodPrompt: {
+          bad: {
+            uz: "Yomon so‘rov: «AI haqida hamma narsani aytib ber.»",
+            ru: "Слабый запрос: «Расскажи всё об ИИ.»",
+            en: "Weak prompt: «Tell me everything about AI.»",
+          },
+          good: {
+            uz: "Yaxshilangan so‘rov: «AI matn yaratish, umumlashtirish va g‘oya berishda qanday yordam berishini 3 qisqa bandda yoz, keyin AI adashishi mumkin bo‘lgan 2 holatni va ularni qanday tekshirishni ko‘rsat.»",
+            ru: "Улучшенный запрос: «Опиши в 3 коротких пунктах, как ИИ помогает с текстом, резюме и идеями, а затем укажи 2 случая возможных ошибок и как их проверить.»",
+            en: "Improved prompt: «Explain in 3 short bullets how AI helps with writing, summaries, and ideas, then list 2 error-prone cases and how to verify them.»",
+          },
         },
         example: {
-          uz: "AI sizga 5 kunlik o‘qish jadvalini 10 soniyada tuzib beradi, lekin undagi imtihon sanasi yoki manba havolasini asl manbadan o‘zingiz tekshirib tasdiqlaysiz.",
-          ru: "ИИ за 10 секунд составит 5-дневный план учёбы, но дату экзамена или ссылку на источник нужно сверить по первоисточнику.",
-          en: "AI can draft a 5-day study plan in 10 seconds, while you verify exam dates or source links against the original source.",
+          uz: "AI sizga o‘quv mavzusi bo‘yicha 4 ta g‘oya va 1 ta aniq sana/statistika beradi. G‘oyalarni qoralama sifatida olib, sana va statistikani ishonchli manbadan tekshirasiz.",
+          ru: "ИИ даёт 4 идеи по теме учёбы и 1 конкретную дату/статистику. Идеи берёте как черновик, а дату и статистику проверяете по надёжному источнику.",
+          en: "AI gives 4 study ideas and 1 specific date/statistic. You treat the ideas as a draft and verify the date/statistic against a trusted source.",
         },
         practiceExercise: {
-          uz: "Bitta kundalik mavzuda (masalan, o‘qish yoki sayohat rejasini tuzish) AI’dan javob oling, keyin undagi 2 ta da’voning qaysi qismi umumiy maslahat-u, qaysi qismi tekshirishni talab qilishini yozing.",
-          ru: "Получите ответ ИИ на бытовую тему (например, план поездки или учёбы) и отметьте 2 утверждения: где общий совет, а что требует проверки.",
-          en: "Get an AI response on an everyday topic (like a study or trip plan), then note 2 claims: what is general advice vs. what needs verification.",
+          uz: "Bitta savolni AI’ga bering, javobni o‘qing va javobning qaysi qismini (sana, raqam, nom yoki qat’iy da’voni) tekshirish kerakligini ajratib yozing.",
+          ru: "Задайте один вопрос ИИ, прочитайте ответ и выпишите, какую часть ответа (дату, цифру, имя или утверждение) нужно проверить.",
+          en: "Ask AI one question, read the response, and write down which part (date, number, name, or claim) needs verification.",
         },
         task: {
-          uz: "AI’dan 1 ta mavzu bo‘yicha javob oling va uning 2 ta jihatini (foydali qoralama vs. tekshirilishi kerak bo‘lgan fakt) ajratib yozing.",
-          ru: "Возьмите 1 тему у ИИ и выпишите 2 момента: полезный черновик и факт, который нужно проверить.",
-          en: "Pick 1 topic with AI and note 2 points: a helpful draft vs. a factual detail to verify.",
+          uz: "AI’dan 1 ta savolga javob oling va javobdagi «tekshirilishi kerak bo‘lgan qism»ni hamda «qayerdan tekshirish»ni 2 bandda yozing.",
+          ru: "Получите ответ ИИ на 1 вопрос и в 2 пунктах запишите: «что нужно проверить» и «где проверить».",
+          en: "Get an AI answer to 1 question and write 2 points: «what to check» and «where to verify it».",
+        },
+        selfCheckCriteria: {
+          uz: [
+            "AI matn yaratish, umumlashtirish va g‘oya berishini to‘g‘ri ajrata oldimmi?",
+            "AI ishonchli ohangda ham adashishi mumkinligini hisobga oldimmi?",
+            "Javobning aynan qaysi qismini tekshirish kerakligini aniq ko‘rsatdimmi?",
+          ],
+          ru: [
+            "Смог ли я выделить помощь ИИ в создании текста, обобщении и идеях?",
+            "Учёл ли я, что ИИ может ошибаться даже при уверенном тоне?",
+            "Точно ли указал, какую именно часть ответа нужно проверить?",
+          ],
+          en: [
+            "Did I distinguish AI’s help with drafting, summarizing, and ideas?",
+            "Did I account for AI making mistakes even with a confident tone?",
+            "Did I clearly identify which specific part of the answer needs checking?",
+          ],
         },
         exerciseTip: {
-          uz: "AI javobini tayyor haqiqat emas, balki tez tayyorlanadigan qoralama deb ko‘ring va muhim faktlarni albatta tekshiring.",
-          ru: "Смотрите на ответ ИИ как на быстрый черновик, а не на истину в последней инстанции, и проверяйте ключевые факты.",
-          en: "Treat AI output as a fast first draft rather than final truth, and verify important facts.",
+          uz: "Javobdagi har bir gapni emas, avvalo fakt, raqam, sana va qat’iy xulosalarni ajratib tekshiring.",
+          ru: "Проверяйте в первую очередь факты, цифры, даты и категоричные утверждения, а не всё подряд.",
+          en: "Focus verification on facts, numbers, dates, and strong claims rather than every word.",
         },
         samplePrompt: {
-          uz: "Menga sun'iy intellektning 3 ta kuchli tomoni va 3 ta cheklovini oddiy kundalik misollar bilan tushuntirib ber. Har birini 2 gapdan oshirma.",
-          ru: "Объясни 3 сильные стороны и 3 ограничения искусственного интеллекта на простых жизненных примерах. Не более 2 предложений на каждый пункт.",
-          en: "Explain 3 strengths and 3 limitations of AI using simple everyday examples. Keep each item to at most 2 sentences.",
+          uz: "«Mavzuni tez o‘zlashtirish» bo‘yicha 3 ta g‘oya va 2 ta aniq misol yoz. Javob oxirida qaysi joylarni manbadan tekshirish kerakligini alohida ko‘rsat.",
+          ru: "Напиши 3 идеи и 2 конкретных примера по теме «Быстрое освоение материала». В конце отдельно укажи, какие места нужно проверить по источнику.",
+          en: "Write 3 ideas and 2 concrete examples on «Fast topic learning». At the end, note which parts should be checked against a source.",
         },
-        quiz: {
-          question: {
-            uz: "AI bergan muhim fakt yoki sanani ishlatishdan oldin nima qilish eng to‘g‘ri?",
-            ru: "Что правильнее всего сделать перед использованием важного факта или даты от ИИ?",
-            en: "What is the best practice before relying on an important fact or date from AI?",
+        quizzes: [
+          {
+            question: {
+              uz: "AI qaysi vazifalarda eng yaxshi yordamchi bo‘la oladi?",
+              ru: "В каких задачах ИИ лучше всего выступает помощником?",
+              en: "Where is AI most helpful as a day-to-day assistant?",
+            },
+            options: {
+              uz: [
+                "Matn yaratish, ma’lumotni umumlashtirish va g‘oya berishda",
+                "Muhim faktlarni tekshirmasdan har doim yakuniy haqiqatni aytishda",
+                "Faqat dasturlash kodini kompyuterga o‘rnatishda",
+              ],
+              ru: [
+                "В создании текстов, обобщении информации и поиске идей",
+                "В том, чтобы всегда выдавать истину без проверки фактов",
+                "Только в установке программ на компьютер",
+              ],
+              en: [
+                "Drafting text, summarizing information, and generating ideas",
+                "Always stating final truth without checking facts",
+                "Only installing software on a computer",
+              ],
+            },
+            correctIndex: 0,
+            explanation: {
+              uz: "To‘g‘ri! AI matn yozish, xulosa chiqarish va g‘oya berishda tez yordam beradi, lekin faktlarni tekshirish o‘quvchida qoladi.",
+              ru: "Верно! ИИ быстро помогает с текстами, резюме и идеями, а проверка фактов остаётся за пользователем.",
+              en: "Correct! AI speeds up drafting, summarizing, and ideation, while factual verification stays with you.",
+            },
           },
-          options: {
-            uz: [
-              "Darhol ishonchli manba sifatida to‘g‘ridan-to‘g‘ri ishlatish",
-              "Asl manba yoki ishonchli ma’lumot bilan tekshirib ko‘rish",
-              "Savolni faqat boshqa rangda qayta yozish",
-            ],
-            ru: [
-              "Сразу использовать как надёжный источник",
-              "Проверить по первоисточнику или надёжным данным",
-              "Просто переформулировать вопрос иначе",
-            ],
-            en: [
-              "Use it directly as an authoritative source",
-              "Verify it against a primary or reliable source",
-              "Rephrase the question without checking",
-            ],
+          {
+            question: {
+              uz: "AI javobi ishonchli va silliq ohangda yozilgan bo‘lsa, nima qilish kerak?",
+              ru: "Что делать, если ответ ИИ написан уверенным и гладким тоном?",
+              en: "What should you do when an AI response uses a confident, smooth tone?",
+            },
+            options: {
+              uz: [
+                "Ishonchli ohangga qaramay, muhim faktlarni tekshirish kerak",
+                "Hech narsani tekshirmasdan darhol ishonish kerak",
+                "Javobni faqat uzunligi uchun rad etish kerak",
+              ],
+              ru: [
+                "Несмотря на уверенный тон, проверить важные факты",
+                "Поверить сразу без какой-либо проверки",
+                "Отклонить ответ только из-за длины",
+              ],
+              en: [
+                "Verify important facts despite the confident tone",
+                "Trust it immediately without any check",
+                "Reject it solely because of its length",
+              ],
+            },
+            correctIndex: 0,
+            explanation: {
+              uz: "To‘g‘ri! Ravon va ishonchli gapirish modelning xato qilmasligini anglatmaydi.",
+              ru: "Верно! Уверенный и гладкий стиль не гарантирует фактической точности.",
+              en: "Correct! Confident, fluent phrasing does not guarantee factual accuracy.",
+            },
           },
-          correctIndex: 1,
-          explanation: {
-            uz: "To‘g‘ri! Modellarda xato yoki taxmin ehtimoli bo‘lishi mumkin, shuning uchun muhim ma’lumotlarni tekshirish muhim.",
-            ru: "Верно! Модели могут ошибаться или додумывать, поэтому важно проверять ключевые данные.",
-            en: "Correct! Models can make errors or guess, so verifying key details is essential.",
+          {
+            question: {
+              uz: "AI bergan javobda qaysi qismni tekshirish eng muhim?",
+              ru: "Какую часть ответа ИИ важнее всего проверить?",
+              en: "Which part of an AI answer is most important to verify?",
+            },
+            options: {
+              uz: [
+                "Aniq sana, raqam, statistika va muhim faktik da’volarni",
+                "Faqat tinish belgilarini",
+                "Faqat javobning necha soniyada chiqqanini",
+              ],
+              ru: [
+                "Конкретные даты, цифры, статистику и важные факты",
+                "Только знаки препинания",
+                "Только время генерации ответа",
+              ],
+              en: [
+                "Specific dates, numbers, statistics, and key factual claims",
+                "Only punctuation marks",
+                "Only how many seconds it took to generate",
+              ],
+            },
+            correctIndex: 0,
+            explanation: {
+              uz: "To‘g‘ri! Raqamlar, sanalar va faktik da’volar adashish ehtimoli eng yuqori bo‘lgan joylardir.",
+              ru: "Верно! Именно в датах, цифрах и фактах чаще всего встречаются неточности.",
+              en: "Correct! Dates, numbers, and factual claims are where inaccuracies most often appear.",
+            },
           },
-        },
+        ],
       },
       {
         stepNumber: 2,
         name: {
-          uz: "Aniq va natijador prompt yozish",
-          ru: "Написание чётких и результативных промптов",
-          en: "Writing clear, high-signal prompts",
+          uz: "Aniq topshiriq berish",
+          ru: "Постановка чёткой задачи",
+          en: "Giving a clear assignment",
         },
         objective: {
-          uz: "Promptga rol, vaziyat/chegara va kerakli format berib, birinchi urinishdayoq aniq va tartibli natija olish.",
-          ru: "Задавать роль, контекст/ограничения и формат ответа, чтобы получать точный результат с первой попытки.",
-          en: "Provide role, context/constraints, and output format to get structured results right away.",
+          uz: "Dars oxirida o‘quvchi vazifa, kontekst, cheklov va javob shaklini ko‘rsatgan aniq so‘rov tuza oladi hamda “rol berish”ni sehrli usul emas, balki qo‘shimcha kontekst sifatida to‘g‘ri qo‘llay oladi.",
+          ru: "К концу урока ученик умеет составлять чёткий запрос с задачей, контекстом, ограничениями и форматом ответа, а также воспринимает роль как дополнительный контекст, а не «волшебный приём».",
+          en: "By the end of the lesson, learners write clear prompts specifying task, context, constraints, and output format, and treat role-setting as added context rather than a magic trick.",
         },
         lesson: {
-          uz: "Samarali promptda uchta tayanch bo‘ladi: kim bo‘lib javob berish (rol), vaziyat va maqsad (kontekst) hamda javob ko‘rinishi (jadval, ro‘yxat, qisqa xulosa). Savol qanchalik aniq bo‘lsa, qayta so‘rashga shuncha kam vaqt ketadi.",
-          ru: "Сильный промпт опирается на три опоры: роль, контекст и задачу, а также формат ответа (таблица, список, краткая сводка). Чем точнее запрос, тем меньше правок потребуется.",
-          en: "Strong prompts rest on three pillars: role, context and goal, and output format (table, list, short summary). Clearer instructions mean fewer follow-up rounds.",
+          uz: "Noaniq so‘rov noaniq natija beradi. Yaxshi topshiriqda 4 narsa bo‘ladi: vazifa (nima kerak), kontekst (kim uchun va qanday vaziyatda), cheklov (nima mumkin emas yoki qancha hajmda) va javob shakli (jadval, ro‘yxat, qisqa bandlar). “Rol berish” (masalan, “o‘quv metodisti sifatida”) sehrli usul emas — u faqat javob ohangi va nuqtai nazarini aniqlashtiruvchi qo‘shimcha kontekstdir.",
+          ru: "Расплывчатый запрос даёт размытый ответ. В чёткой задаче есть 4 элемента: задача, контекст (для кого и при каких условиях), ограничения (рамки и запреты) и формат ответа (таблица, список, пункты). Роль — это не «волшебная палочка», а дополнительный контекст, задающий ракурс и тон.",
+          en: "Vague prompts lead to vague answers. A clear prompt includes 4 elements: task, context (who and situation), constraints (limits/rules), and output format (table, list, bullets). A role is not a magic trick—it is extra context shaping perspective and tone.",
+        },
+        badVsGoodPrompt: {
+          bad: {
+            uz: "Yomon so‘rov: «Menga reja tuzib ber.»",
+            ru: "Слабый запрос: «Составь мне план.»",
+            en: "Weak prompt: «Make me a plan.»",
+          },
+          good: {
+            uz: "Yaxshilangan so‘rov: «Menga 1 haftalik o‘quv rejasini tuzib ber. Kontekst: men AI asoslarini o‘rganayotgan boshlovchiman, har kuni 30 daqiqa vaqtim bor. Cheklov: ortiqcha atamalarsiz, har kungi vazifa 1 tadan bo‘lsin. Javob shakli: Kun — Mavzu — Vazifa jadvali. (Rol konteksti: o‘quv metodisti kabi tushuntir.)»",
+            ru: "Улучшенный запрос: «Составь план обучения на 1 неделю. Контекст: я новичок в основах ИИ, по 30 минут в день. Ограничения: без лишних терминов, 1 задание в день. Формат: таблица День — Тема — Задание. (Контекст роли: объясняй как методист.)»",
+            en: "Improved prompt: «Create a 1-week study plan. Context: I’m a beginner in AI basics with 30 minutes/day. Constraints: no heavy jargon, 1 task per day. Format: table with Day — Topic — Task. (Role context: explain like a learning coach.)»",
+          },
         },
         example: {
-          uz: "«Reja tuzib ber» o‘rniga: «Sen o‘quv metodistisan; 7 kunlik o‘qish rejasini har kuni 45 daqiqaga mo‘ljallab jadval ko‘rinishida yoz».",
-          ru: "Вместо «Составь план»: «Ты методист обучения; напиши план занятий на 7 дней по 45 минут в день в виде таблицы».",
-          en: "Instead of «Make a plan»: «Act as a learning designer; write a 7-day study plan at 45 minutes/day in table format».",
+          uz: "«Menga reja tuzib ber» o‘rniga kimga, qancha muddatga va qanday ko‘rinishda kerakligini aytsangiz, javob darhol amaliy jadvalga aylanadi.",
+          ru: "Вместо «Составь мне план» указав для кого, на какой срок и в каком виде он нужен, вы сразу получаете готовую таблицу.",
+          en: "Instead of «Make me a plan», specifying audience, timeframe, and format turns the output into a ready-to-use schedule.",
         },
         practiceExercise: {
-          uz: "Avval oddiy qisqa so‘rov yuboring, keyin unga rol, muddat va format qo‘shib ikkinchi prompt yozing va ikki javobning farqini solishtiring.",
-          ru: "Сначала отправьте короткий запрос, затем напишите второй — с ролью, сроком и форматом — и сравните результаты.",
-          en: "Send a short request first, then write a second one adding role, timeframe, and format, and compare the outputs.",
+          uz: "«Menga reja tuzib ber.» so‘rovini oling va unga vazifa, kontekst (kim uchun, qancha muddatga), cheklov va javob shaklini qo‘shib yaxshilang.",
+          ru: "Возьмите запрос «Составь мне план» и улучшите его, добавив задачу, контекст (для кого и на какой срок), ограничения и формат ответа.",
+          en: "Take «Make me a plan» and improve it by adding task, context (who and timeframe), constraints, and output format.",
         },
         task: {
-          uz: "1 ta vazifa uchun oddiy prompt va aniq (rol + kontekst + format) prompt yozib, natijalarini solishtiring.",
-          ru: "Составьте для одной задачи простой промпт и структурированный (роль + контекст + формат) и сравните ответы.",
-          en: "Write a simple prompt and a structured (role + context + format) prompt for 1 task and compare results.",
+          uz: "Noaniq so‘rovni («Menga reja tuzib ber.») 4 element (vazifa, kontekst, cheklov, javob shakli) bilan qayta yozing.",
+          ru: "Перепишите запрос «Составь мне план» с 4 элементами: задача, контекст, ограничения и формат ответа.",
+          en: "Rewrite «Make me a plan» with 4 elements: task, context, constraints, and output format.",
+        },
+        selfCheckCriteria: {
+          uz: [
+            "So‘rovda vazifa, kontekst, cheklov va javob shakli aniq ko‘rsatilganmi?",
+            "«Menga reja tuzib ber»ga qaraganda ancha aniqroq bo‘ldimi?",
+            "Rol berishni sehr emas, qo‘shimcha kontekst deb tushundimmi?",
+          ],
+          ru: [
+            "Указаны ли в запросе задача, контекст, ограничения и формат ответа?",
+            "Стал ли запрос заметно конкретнее, чем «Составь мне план»?",
+            "Понял ли я роль как дополнительный контекст, а не магию?",
+          ],
+          en: [
+            "Does the prompt state task, context, constraints, and output format?",
+            "Is it noticeably clearer than «Make me a plan»?",
+            "Do I treat role as added context rather than magic?",
+          ],
         },
         exerciseTip: {
-          uz: "Promptda rol, vaziyat va javob formatini (jadval, ro‘yxat, qisqa matn) aniq ayting.",
-          ru: "Явно указывайте роль, контекст и формат ответа (таблица, список, краткий текст).",
-          en: "State the role, context, and desired format (table, list, brief text) explicitly.",
+          uz: "Avval «Kim uchun, qancha muddatga, qanday ko‘rinishda?» degan 3 savolga javob yozing, keyin so‘rovni jamlang.",
+          ru: "Сначала ответьте на 3 вопроса: «Для кого, на какой срок и в каком виде?», затем соберите запрос.",
+          en: "Answer «Who for, what timeframe, and what format?» first, then assemble the prompt.",
         },
         samplePrompt: {
-          uz: "Sen o‘quv metodisti bo‘lib ishlagin. Men o‘rganish jadvali tuzmoqchiman. 1 haftalik sodda o‘quv rejasini jadval ko‘rinishida yozib ber.",
-          ru: "Выступи в роли методиста обучения. Мне нужно составить расписание занятий. Напиши простой недельный план обучения в виде таблицы.",
-          en: "Act as a learning designer. I want to build a study schedule. Write a simple 1-week learning plan in table format.",
+          uz: "Menga 5 kunlik o‘quv rejasini tuzib ber. Kontekst: boshlovchi o‘quvchi, kuniga 30 daqiqa. Cheklov: qisqa va sodda tilda bo‘lsin. Javob shakli: 5 qatorli jadval.",
+          ru: "Составь план обучения на 5 дней. Контекст: начинающий ученик, 30 минут в день. Ограничения: кратко и простым языком. Формат: таблица из 5 строк.",
+          en: "Create a 5-day study plan. Context: beginner learner, 30 minutes/day. Constraints: keep it short and simple. Format: 5-row table.",
         },
-        quiz: {
-          question: {
-            uz: "Qaysi prompt natijani aniq va foydaliroq qiladi?",
-            ru: "Какой промпт даст более точный и полезный результат?",
-            en: "Which prompt produces a clearer and more useful result?",
+        quizzes: [
+          {
+            question: {
+              uz: "«Menga reja tuzib ber.» so‘rovi qaysi so‘rovga qaraganda ancha yaxshi?",
+              ru: "Какой запрос лучше, чем просто «Составь мне план»?",
+              en: "Which prompt is better than just «Make me a plan»?",
+            },
+            options: {
+              uz: [
+                "«Menga 7 kunlik o‘quv rejasini (boshlovchi uchun, kuniga 30 daqiqa, qisqa bandlar bilan) jadval ko‘rinishida tuzib ber»",
+                "«Reja tuzib ber, tezroq bo‘lsin»",
+                "«Yaxshi narsa yozib ber»",
+              ],
+              ru: [
+                "«Составь план обучения на 7 дней (для новичка, 30 минут в день, короткие пункты) в виде таблицы»",
+                "«Составь план, побыстрее»",
+                "«Напиши что-нибудь хорошее»",
+              ],
+              en: [
+                "«Create a 7-day study plan (for a beginner, 30 min/day, short bullets) as a table»",
+                "«Make a plan, make it fast»",
+                "«Write something good»",
+              ],
+            },
+            correctIndex: 0,
+            explanation: {
+              uz: "To‘g‘ri! Muddat, daraja/kontekst, cheklov va jadval formati aniq aytilgani uchun natija ancha aniq chiqadi.",
+              ru: "Верно! Указаны срок, контекст, ограничения и формат таблицы — результат будет намного точнее.",
+              en: "Correct! Specifying timeframe, context, constraints, and table format yields a much clearer output.",
+            },
           },
-          options: {
-            uz: [
-              "«Menga yordam ber»",
-              "«Sen o‘quv metodistisan; 1 haftalik o‘qish rejasini jadval ko‘rinishida, har kuni 45 daqiqaga mo‘ljallab yoz»",
-              "«Batafsilroq qilib hammasini ayt»",
-            ],
-            ru: [
-              "«Помоги мне»",
-              "«Ты методист обучения; напиши план на 7 дней в виде таблицы по 45 минут в день»",
-              "«Расскажи всё поподробнее»",
-            ],
-            en: [
-              "«Help me»",
-              "«Act as a learning designer; write a 7-day plan in table format at 45 minutes/day»",
-              "«Tell me everything in more detail»",
-            ],
+          {
+            question: {
+              uz: "Promptda «rol berish» (masalan, metodist yoki muharrir sifatida) nima hisoblanadi?",
+              ru: "Чем является «задание роли» (например, методист или редактор) в промпте?",
+              en: "What is «setting a role» (such as learning coach or editor) in a prompt?",
+            },
+            options: {
+              uz: [
+                "Javobning uslubi va nuqtai nazarini aniqlashtiruvchi qo‘shimcha kontekst",
+                "Xatolarni 100% yo‘qotadigan sehrli usul",
+                "Faqat so‘rovni uzaytirish uchun keraksiz qism",
+              ],
+              ru: [
+                "Дополнительный контекст, задающий стиль и ракурс ответа",
+                "Волшебный приём, на 100% исключающий ошибки",
+                "Лишняя часть только для длины запроса",
+              ],
+              en: [
+                "Additional context that shapes tone and perspective",
+                "A magic trick that eliminates 100% of errors",
+                "Filler just to make the prompt longer",
+              ],
+            },
+            correctIndex: 0,
+            explanation: {
+              uz: "To‘g‘ri! Rol — bu qo‘shimcha kontekst; u sehrli usul emas va javobni baribir tekshirish kerak.",
+              ru: "Верно! Роль — это дополнительный контекст, а не магия; ответ всё равно стоит проверять.",
+              en: "Correct! A role is added context, not magic—you should still review the output.",
+            },
           },
-          correctIndex: 1,
-          explanation: {
-            uz: "To‘g‘ri! Rol, vaqt chegarasi va javob formati aniq ko‘rsatilganda natija ancha aniq chiqadi.",
-            ru: "Верно! Когда заданы роль, рамки по времени и формат, результат получается гораздо точнее.",
-            en: "Correct! Specifying role, time scope, and format makes outputs much more reliable.",
+          {
+            question: {
+              uz: "Qaysi variantda «javob shakli» (format) aniq ko‘rsatilgan?",
+              ru: "В каком варианте чётко указан «формат ответа»?",
+              en: "Which option clearly specifies the «output format»?",
+            },
+            options: {
+              uz: [
+                "«Javobni 4 ta qisqa banddan iborat ro‘yxat ko‘rinishida ber»",
+                "«Bugun kechqurun uchun»",
+                "«Foydali bo‘lsin»",
+              ],
+              ru: [
+                "«Дай ответ в виде списка из 4 коротких пунктов»",
+                "«На сегодняшний вечер»",
+                "«Чтобы было полезно»",
+              ],
+              en: [
+                "«Give the answer as a 4-bullet list»",
+                "«For this evening»",
+                "«Make it useful»",
+              ],
+            },
+            correctIndex: 0,
+            explanation: {
+              uz: "To‘g‘ri! Ro‘yxat, jadval yoki qisqa bandlar soni javob shaklini aniq belgilaydi.",
+              ru: "Верно! Список, таблица или число пунктов задают конкретный формат ответа.",
+              en: "Correct! A list, table, or bullet count defines a concrete output format.",
+            },
           },
-        },
+        ],
       },
       {
         stepNumber: 3,
         name: {
-          uz: "Tahlil, xulosa va ish oqimlari",
-          ru: "Анализ, резюме и рабочие цепочки",
-          en: "Analysis, summaries & workflows",
+          uz: "AI javobini tekshirish va xavfsiz foydalanish",
+          ru: "Проверка ответа ИИ и безопасное использование",
+          en: "Verifying AI output & safe usage",
         },
         objective: {
-          uz: "Katta matn yoki ma’lumotni ikki bosqichda (asosiy fikrlar -> harakat rejasiga) tartiblab ishlashni o‘rganish.",
-          ru: "Научиться обрабатывать большой текст в два шага: выделить главные мысли и превратить их в план действий.",
-          en: "Break long text into two steps: extract core ideas first, then turn them into action steps.",
+          uz: "Dars oxirida o‘quvchi muhim faktlarni ishonchli manbadan tekshiradi, maxfiy ma’lumotlarni kiritmaydi va AI javobini tayyor haqiqat deb qabul qilmaydi.",
+          ru: "К концу урока ученик проверяет важные факты по надёжному источнику, не вводит конфиденциальные данные и не воспринимает ответ ИИ как готовую истину.",
+          en: "By the end of the lesson, learners check important facts against reliable sources, avoid entering sensitive data, and do not treat AI output as ready-made truth.",
         },
         lesson: {
-          uz: "Uzun maqola, hisobot yoki eslatmalarni biryo‘la barcha savollarga javob berishga majburlash o‘rniga jarayonni ikki bosqichga bo‘ling: 1) asosiy fikrlarni ajratib olish, 2) ulardan aniq harakat rejasini tuzish.",
-          ru: "Вместо одного перегруженного запроса на длинный текст разделите работу на два шага: 1) выделить ключевые тезисы, 2) составить конкретный план действий на их основе.",
-          en: "Instead of asking one overloaded prompt to do everything at once on a long text, split it into two steps: 1) extract core points, 2) build concrete next steps from them.",
+          uz: "AI bilan ishlashda ikki asosiy qoidaga amal qiling: (1) parol, pasport/hujjat ma’lumotlari, karta raqamlari, shaxsiy aloqa ma’lumotlari yoki maxfiy ish hujjatlarini kiritmang; (2) AI bergan fakt, qoida yoki tavsiyani tayyor haqiqat deb qabul qilmang — xatolari bo‘lishi mumkinligini yodda tutib, ishonchli manbadan tekshiring.",
+          ru: "Соблюдайте два главных правила: 1) не вводите пароли, документы, карты, личные контакты или конфиденциальные рабочие данные; 2) не принимайте ответ ИИ за готовую истину — учитывайте риск ошибок и проверяйте по надёжному источнику.",
+          en: "Follow two core rules: (1) do not enter passwords, IDs, card numbers, personal contact info, or confidential work data; (2) do not treat AI output as final truth—expect possible errors and verify via a reliable source.",
+        },
+        badVsGoodPrompt: {
+          bad: {
+            uz: "Xavfli so‘rov: «Mening pasport/karta ma’lumotim va ishxonadagi maxfiy jadval shu yerda — buni tahlil qilib, qonuniy jihatdan 100% to‘g‘ri yoki noto‘g‘riligini ayt.»",
+            ru: "Опасный запрос: «Вот мои данные документа/карты и конфиденциальная таблица с работы — проанализируй и скажи, на 100% ли это законно.»",
+            en: "Risky prompt: «Here is my ID/card info and a confidential work spreadsheet—analyze it and tell me if it is 100% legally valid.»",
+          },
+          good: {
+            uz: "Xavfsiz so‘rov: «Quyidagi umumiy matnda (shaxsiy va maxfiy ma’lumotlarsiz) qanday asosiy shartlar borligini 3 bandda ko‘rsat; keyin men bu bandlarni rasmiy manbadan tekshiraman: [umumiy matn]»",
+            ru: "Безопасный запрос: «Укажи в 3 пунктах основные условия из общего текста ниже (без личных и конфиденциальных данных); затем я проверю их по официальному источнику: [общий текст]»",
+            en: "Safe prompt: «List the key terms in the general text below (with no personal or sensitive data) in 3 bullets; I will then verify them via an official source: [general text]»",
+          },
         },
         example: {
-          uz: "20 qatorlik dars konspektidan avval 5 ta tayanch fikrni chiqarasiz, keyin faqat shu fikrlarga tayangan 3 ta bugungi mashqni belgilaysiz.",
-          ru: "Из конспекта на 20 строк сначала выделяете 5 опорных мыслей, а затем на их основе — 3 шага на сегодня.",
-          en: "From 20 lines of notes, first extract 5 key takeaways, then list 3 concrete actions for today.",
+          uz: "AI «bu qoida barcha holatlarda bir xil ishlaydi» desa, siz uni ishonchli manbadan tekshirasiz va istisno holatlar bor-yo‘qligini aniqlaysiz.",
+          ru: "Если ИИ пишет, что «правило работает во всех случаях одинаково», вы сверяете это по надёжному источнику и проверяете исключения.",
+          en: "If AI claims «this rule works the same in every case», you check a reliable source to see if exceptions apply.",
         },
         practiceExercise: {
-          uz: "Taxminan 15–20 qatorlik matn yoki eslatmani oling; avval 5 ta asosiy fikrni chiqartiring, keyin faqat shu fikrlarga tayangan 3 ta amaliy qadam yozdiring.",
-          ru: "Возьмите текст или заметку на 15–20 строк: сначала выделите 5 главных мыслей, затем на их основе сформулируйте 3 практических шага.",
-          en: "Take a 15–20 line text or note: first extract 5 core points, then generate 3 practical steps grounded in them.",
+          uz: "Xatolari yoki noaniqliklari bo‘lishi mumkin bo‘lgan qisqa javobni oling (masalan, umumiy maslahat yoki faktli gap), undagi shubhali joyni toping va qaysi manbadan tekshirish kerakligini yozing.",
+          ru: "Возьмите короткий ответ с возможными неточностями (например, общий совет или факт), найдите сомнительное место и напишите, где его проверить.",
+          en: "Take a short answer that may contain errors or gaps (e.g., general advice or a factual statement), spot a questionable part, and note where to verify it.",
         },
         task: {
-          uz: "1 ta matn yoki konspekt asosida avval 5 ta asosiy fikr, keyin 3 ta harakat qadamini hosil qiling.",
-          ru: "По одному тексту или конспекту получите сначала 5 главных мыслей, затем 3 шага действий.",
-          en: "From 1 text or set of notes, produce 5 key takeaways followed by 3 action steps.",
+          uz: "Shubhali yoki tekshirilishi kerak bo‘lgan javobni tahlil qilib: 1) maxfiy ma’lumot yo‘qligiga ishonch hosil qiling, 2) nimani va qayerdan tekshirishni yozing.",
+          ru: "Проверьте сомнительный ответ: 1) убедитесь, что нет конфиденциальных данных, 2) запишите, что и где проверить.",
+          en: "Review a questionable response: 1) ensure no sensitive data is included, 2) note what and where to verify.",
+        },
+        selfCheckCriteria: {
+          uz: [
+            "So‘rovga shaxsiy yoki maxfiy ma’lumot kiritmaslik qoidasiga amal qildimmi?",
+            "AI javobini tayyor haqiqat deb qabul qilmasdan, tekshirish kerakligini belgiladimmi?",
+            "Tekshirish manbasini aniq ko‘rsata oldimmi?",
+          ],
+          ru: [
+            "Соблюдал ли я правило не вводить личные и конфиденциальные данные?",
+            "Не принял ли я ответ за готовую истину и отметил ли, что нужно проверить?",
+            "Смог ли я указать источник для проверки?",
+          ],
+          en: [
+            "Did I avoid entering personal or sensitive data?",
+            "Did I avoid treating the output as ready-made truth and mark items to check?",
+            "Did I identify a clear source to verify against?",
+          ],
         },
         exerciseTip: {
-          uz: "Katta ma’lumotni biryo‘la tashlash o‘rniga avval asosiy g‘oyalarni ajratib oling, keyin harakat rejasiga aylantiring.",
-          ru: "Сначала выделите ключевые идеи, а уже затем переводите их в план действий.",
-          en: "Extract key ideas first, then convert them into an action plan.",
+          uz: "«Tayyor haqiqat» emas, «tekshiriladigan qoralama» deb qarang va shaxsiy/maxfiy ma’lumotlarni aslo kiritmang.",
+          ru: "Смотрите на ответ как на «черновик для проверки», а не на готовую истину, и не вводите конфиденциальные данные.",
+          en: "Treat outputs as «drafts to verify» rather than final truth, and never enter sensitive data.",
         },
         samplePrompt: {
-          uz: "Quyidagi matndan 5 ta eng muhim fikrni ajratib ol va ularga asoslanib bugun bajarish mumkin bo‘lgan 3 ta aniq qadam yoz: [matnni shu yerga qo‘ying]",
-          ru: "Выдели 5 самых важных мыслей из текста ниже и на их основе напиши 3 конкретных шага, которые можно сделать сегодня: [вставьте текст сюда]",
-          en: "Extract 5 key points from the text below and write 3 concrete steps I can take today based on them: [paste text here]",
+          uz: "Quyidagi matndagi (shaxsiy ma’lumotlarsiz) asosiy fikrlarni 3 bandda umumlashtir va qaysi 2 ta da’voni ishonchli manbadan tekshirish kerakligini ayt: [matn]",
+          ru: "Обобщи в 3 пунктах главные мысли текста ниже (без личных данных) и укажи, какие 2 утверждения нужно проверить по надёжному источнику: [текст]",
+          en: "Summarize key points from the text below (no personal data) in 3 bullets and note which 2 claims need verification from a reliable source: [text]",
         },
-        quiz: {
-          question: {
-            uz: "Katta matn bilan ishlashda qanday ketma-ketlik samaraliroq?",
-            ru: "Какой порядок работы с большим текстом эффективнее?",
-            en: "Which sequence works better when handling a long text?",
+        quizzes: [
+          {
+            question: {
+              uz: "AI’ga qanday ma’lumotlarni kiritish xavfli hisoblanadi?",
+              ru: "Какие данные опасно вводить в ИИ?",
+              en: "Which data is unsafe to enter into AI?",
+            },
+            options: {
+              uz: [
+                "Parol, shaxsiy hujjat/karta ma’lumotlari va maxfiy ish ma’lumotlarini",
+                "O‘quv rejasi uchun umumiy mavzu nomlarini",
+                "Mashq uchun olingan ochiq matn parchasini",
+              ],
+              ru: [
+                "Пароли, данные документов/карт и конфиденциальные рабочие данные",
+                "Общие названия тем для учебного плана",
+                "Открытый фрагмент текста для упражнения",
+              ],
+              en: [
+                "Passwords, ID/card details, and confidential work data",
+                "General topic names for a study plan",
+                "An open text excerpt used for practice",
+              ],
+            },
+            correctIndex: 0,
+            explanation: {
+              uz: "To‘g‘ri! Maxfiy va shaxsiy ma’lumotlarni AI’ga kiritmaslik xavfsizlikning asosiy shartidir.",
+              ru: "Верно! Не вводить конфиденциальные и личные данные — базовое правило безопасности.",
+              en: "Correct! Not entering confidential or personal data is a core safety rule.",
+            },
           },
-          options: {
-            uz: [
-              "Avval asosiy g‘oyalarni ajratish, keyin ulardan amaliy reja tuzish",
-              "Matnni umuman o‘qimasdan faqat tasodifiy jumlani olish",
-              "Barcha gaplarni bir xil uzunlikda qayta yozishni so‘rash",
-            ],
-            ru: [
-              "Сначала выделить главные идеи, затем составить план действий",
-              "Взять случайное предложение без чтения текста",
-              "Попросить переписать все предложения одинаковой длины",
-            ],
-            en: [
-              "Extract key ideas first, then build an action plan",
-              "Pick a random sentence without reading",
-              "Ask to rewrite every sentence to the same length",
-            ],
+          {
+            question: {
+              uz: "Nima uchun AI javobini «tayyor haqiqat» deb qabul qilmaslik kerak?",
+              ru: "Почему нельзя воспринимать ответ ИИ как «готовую истину»?",
+              en: "Why shouldn’t you treat an AI answer as «ready-made truth»?",
+            },
+            options: {
+              uz: [
+                "Chunki AI xato yoki noaniq ma’lumot berishi mumkin, muhim faktlarni ishonchli manbadan tekshirish kerak",
+                "Chunki AI faqat qisqa javob beradi",
+                "Chunki AI o‘zbekcha savollarni tushunmaydi",
+              ],
+              ru: [
+                "Потому что ИИ может ошибаться и выдавать неточности — важные факты нужно проверять по надёжному источнику",
+                "Потому что ИИ даёт только короткие ответы",
+                "Потому что ИИ не понимает вопросы на русском",
+              ],
+              en: [
+                "Because AI can make mistakes or give inaccuracies—important facts should be checked against a reliable source",
+                "Because AI only gives short answers",
+                "Because AI cannot understand questions",
+              ],
+            },
+            correctIndex: 0,
+            explanation: {
+              uz: "To‘g‘ri! Javobni ishonchli manba bilan solishtirish noto‘g‘ri qarorlarning oldini oladi.",
+              ru: "Верно! Сверка с надёжным источником помогает избежать ошибок в решениях.",
+              en: "Correct! Checking against a reliable source helps prevent mistakes.",
+            },
           },
-          correctIndex: 0,
-          explanation: {
-            uz: "To‘g‘ri! Bosqichma-bosqich tahlil va xulosa olish muhim fikrlarning yo‘qolmasligini ta’minlaydi.",
-            ru: "Верно! Пошаговый разбор помогает не упустить главное и перейти к действиям.",
-            en: "Correct! Step-by-step extraction keeps key points intact before planning actions.",
+          {
+            question: {
+              uz: "Xatolari bo‘lishi mumkin bo‘lgan javobni tekshirishda eng to‘g‘ri qadam qaysi?",
+              ru: "Какой шаг самый правильный при проверке ответа с возможными ошибками?",
+              en: "What is the best step when checking an answer that may contain errors?",
+            },
+            options: {
+              uz: [
+                "Shubhali faktlarni ajratib, ishonchli manbadan tekshirish",
+                "Uni hech qanday tekshiruvsiz darhol tarqatish",
+                "Savolni bir xil so‘z bilan 10 marta qayta yuborish",
+              ],
+              ru: [
+                "Выделить сомнительные факты и проверить по надёжному источнику",
+                "Сразу распространить без какой-либо проверки",
+                "Отправить тот же вопрос 10 раз подряд",
+              ],
+              en: [
+                "Isolate questionable claims and verify them via a reliable source",
+                "Share it immediately without any verification",
+                "Send the exact same prompt 10 times",
+              ],
+            },
+            correctIndex: 0,
+            explanation: {
+              uz: "To‘g‘ri! Aniq manbadan tekshirish — xatoni aniqlashning eng ishonchli yo‘li.",
+              ru: "Верно! Проверка по надёжному источнику — лучший способ выявить неточность.",
+              en: "Correct! Verifying against a reliable source is the surest way to catch errors.",
+            },
           },
-        },
+        ],
       },
       {
         stepNumber: 4,
         name: {
-          uz: "Yakuniy amaliy mini-loyiha",
-          ru: "Итоговый практический мини-проект",
-          en: "Capstone practical mini-project",
+          uz: "O‘rganganini kundalik ishda qo‘llash",
+          ru: "Применение изученного в повседневной работе",
+          en: "Applying what you learned in daily work",
         },
         objective: {
-          uz: "Haftalik vazifalar yoki o‘qish rejasini tartiblash uchun qayta ishlatish mumkin bo‘lgan tayyor shablon yaratish.",
-          ru: "Создать готовый переиспользуемый шаблон для упорядочивания недельных задач или учебного плана.",
-          en: "Build a reusable template for organizing weekly tasks or a study schedule.",
+          uz: "Dars oxirida o‘quvchi kundalik ish yoki o‘qishda qayta ishlata oladigan aniq so‘rov yoki oddiy ish tartibini yaratadi va yakuniy loyiha sifatida haftalik o‘quv rejasi yoki promptlar to‘plamini tayyorlaydi.",
+          ru: "К концу урока ученик создаёт повторяемый запрос или простой рабочий порядок для ежедневной учёбы/работы и оформляет итоговый проект — недельный план обучения или набор промптов.",
+          en: "By the end of the lesson, learners create a repeatable prompt or simple daily routine and produce a final mini-project: a weekly study plan or a prompt pack.",
         },
         lesson: {
-          uz: "Haqiqiy ko‘nikma bir martalik yaxshi javobda emas, balki har hafta takror ishlatish mumkin bo‘lgan tayyor ish oqimida (shablonda) ko‘rinadi. Qoidani bir marta aniqlang va kamida ikki xil vazifalar ro‘yxati bilan sinab ko‘ring.",
-          ru: "Настоящий навык проявляется не в одном удачном ответе, а в повторяемом шаблоне. Определите правило один раз и проверьте минимум на двух разных списках задач.",
-          en: "Real skill shows up in a repeatable workflow rather than a one-off answer. Define the rule once and test it on at least two different task lists.",
+          uz: "O‘rgangan usullaringizni (aniq so‘rov, rol/kontekst/cheklov/format, tekshiruv odati) bitta takrorlanuvchi tartibga birlashtiring. Yakuniy mini-loyiha sifatida o‘zingiz uchun **haftalik o‘quv rejasi** yoki **qayta ishlatiladigan promptlar to‘plami** tayyorlang va uni amalda sinab ko‘ring.",
+          ru: "Объедините изученные приёмы (чёткий запрос, задача/контекст/ограничения/формат, проверка) в повторяемый порядок. В качестве мини-проекта подготовьте **недельный план обучения** или **набор промптов** и проверьте его на практике.",
+          en: "Combine what you learned (clear prompts, task/context/constraints/format, verification) into a repeatable routine. As a mini-project, create a **weekly study plan** or a **prompt pack** and test it in practice.",
+        },
+        badVsGoodPrompt: {
+          bad: {
+            uz: "Yomon yondashuv: «Har safar yangi o‘ylayman, eski foydali promptlarimni saqlamayman.»",
+            ru: "Слабый подход: «Каждый раз придумываю заново и не сохраняю удачные промпты.»",
+            en: "Weak approach: «Inventing from scratch every time without saving reusable prompts.»",
+          },
+          good: {
+            uz: "Yaxshilangan yondashuv: «Har hafta 1 marta tayyor promptlar to‘plamim yoki haftalik o‘quv rejam asosida 3 ta aniq vazifa bajaraman va natijani tekshiraman.»",
+            ru: "Улучшенный подход: «Раз в неделю выполняю 3 конкретные задачи по своему набору промптов или недельному плану и проверяю результат.»",
+            en: "Improved approach: «Once a week, run 3 concrete tasks from my prompt pack or weekly study plan and verify the output.»",
+          },
         },
         example: {
-          uz: "Har dushanba 8 ta vazifani tashlaysiz, prompt shabloni esa ularni «Bugun», «Shu hafta» va «Keyinroq» guruhlariga bo‘lib, 1-navbatdagi ishni ko‘rsatadi.",
-          ru: "Каждый понедельник вы вставляете 8 задач, а шаблон делит их на «Сегодня», «На этой неделе» и «Позже» и выделяет задачу №1.",
-          en: "Every Monday you paste 8 tasks, and your template sorts them into Today, This Week, and Later while highlighting task #1.",
+          uz: "Siz 3 ta tayyor promptdan iborat to‘plam tuzasiz: 1) haftalik o‘quv rejasini yangilash, 2) matnni xulosalash, 3) vazifalarni tartiblash.",
+          ru: "Вы собираете набор из 3 промптов: 1) обновление недельного плана, 2) резюме текста, 3) сортировка задач.",
+          en: "You build a 3-prompt pack: 1) updating a weekly study plan, 2) summarizing text, 3) sorting tasks.",
         },
         practiceExercise: {
-          uz: "Haftalik vazifalaringizni tartiblash uchun tayyor prompt shablonini saqlab qo‘ying va uni kamida 2 marta turli vazifalar ro‘yxati bilan ishlatib ko‘ring.",
-          ru: "Сохраните готовый шаблон промпта для разбора задач и проверьте его минимум на 2 разных списках.",
-          en: "Save a reusable task-sorting prompt template and run it on at least 2 different task lists.",
+          uz: "O‘zingiz uchun **haftalik o‘quv rejasi** YOKI **3 ta tayyor promptdan iborat to‘plam** yarating va uni 1 ta real vazifa bilan sinab ko‘ring.",
+          ru: "Создайте для себя **недельный план обучения** ИЛИ **набор из 3 готовых промптов** и проверьте на 1 реальной задаче.",
+          en: "Create a **weekly study plan** OR a **3-prompt pack** for yourself and test it on 1 real task.",
         },
         task: {
-          uz: "Haftalik vazifalarni tartiblaydigan shablon prompt tuzing va uni 2 xil ro‘yxat bilan tekshiring.",
-          ru: "Составьте шаблон промпта для задач недели и проверьте на 2 разных списках.",
-          en: "Create a weekly task-sorting prompt template and test it on 2 lists.",
+          uz: "Yakuniy mini-loyiha sifatida haftalik o‘quv rejasi yoki promptlar to‘plamini yozing va uni qanday qo‘llashingizni 2 gapda ifodalang.",
+          ru: "Оформите недельный план обучения или набор промптов как мини-проект и в 2 предложениях опишите, как будете его применять.",
+          en: "Write a weekly study plan or prompt pack as a mini-project and describe in 2 sentences how you will use it.",
+        },
+        selfCheckCriteria: {
+          uz: [
+            "Haftalik o‘quv rejasi yoki promptlar to‘plami tayyorlandimi?",
+            "Unda maqsad/vazifa va aniq natija ko‘rinishi bormi?",
+            "Kelasi hafta ham qayta ishlata oladigan darajada tushunarlimi?",
+          ],
+          ru: [
+            "Подготовлен ли недельный план обучения или набор промптов?",
+            "Есть ли в нём цель/задача и понятный ожидаемый результат?",
+            "Достаточно ли он понятен, чтобы использовать на следующей неделе?",
+          ],
+          en: [
+            "Is a weekly study plan or prompt pack ready?",
+            "Does it include a clear goal/task and expected output?",
+            "Is it clear enough to reuse next week?",
+          ],
         },
         exerciseTip: {
-          uz: "Bir marta ishlaydigan prompt emas, balki har hafta qayta ishlata oladigan tayyor shablon yarating.",
-          ru: "Делайте не разовый запрос, а шаблон, который удобно применять каждую неделю.",
-          en: "Build a template you can reuse weekly rather than a one-time prompt.",
+          uz: "Bir urinishda mukammal qilishga urinmang — tayyor shablonni yozing va haftalik ishingizda sinab, boyitib boring.",
+          ru: "Не стремитесь к идеалу с первой попытки — запишите рабочий шаблон и улучшайте его на практике.",
+          en: "Don’t aim for perfection on attempt one—write a working template and refine it through use.",
         },
         samplePrompt: {
-          uz: "Mening haftalik vazifalarimni tartiblash uchun yordamchi bo‘l. Men senga vazifalar ro‘yxatini yuboraman, sen ularni muhimlik bo‘yicha 3 guruhga bo‘lib, bugungi 1-navbatdagi ishni ko‘rsat.",
-          ru: "Будь моим помощником для разбора задач на неделю. Я отправлю список задач, а ты раздели его на 3 группы по приоритету и покажи задачу №1 на сегодня.",
-          en: "Act as my weekly task organizer. I will send a task list; sort it into 3 priority groups and highlight the #1 task for today.",
+          uz: "Men quyidagi 3 ta vazifani muntazam bajaraman: [1-vazifa], [2-vazifa], [3-vazifa]. Har biri uchun qayta ishlatiladigan qisqa prompt shabloni tuzib ber.",
+          ru: "Я регулярно выполняю 3 задачи: [задача 1], [задача 2], [задача 3]. Составь для каждой короткий переиспользуемый шаблон промпта.",
+          en: "I regularly do 3 tasks: [task 1], [task 2], [task 3]. Create a short, reusable prompt template for each.",
         },
-        quiz: {
-          question: {
-            uz: "Mini-loyihani yakunlashning eng yaxshi mezoni nima?",
-            ru: "Какой лучший критерий завершения мини-проекта?",
-            en: "What is the best sign that your mini-project is ready?",
+        quizzes: [
+          {
+            question: {
+              uz: "Yakuniy mini-loyiha sifatida qaysi ishlar mos keladi?",
+              ru: "Какие работы подходят в качестве итогового мини-проекта?",
+              en: "Which deliverables fit well as a capstone mini-project?",
+            },
+            options: {
+              uz: [
+                "Haftalik o‘quv rejasini tuzish yoki qayta ishlatiladigan promptlar to‘plamini tayyorlash",
+                "Hech qanday reja va shablonsiz faqat tasodifiy savollar berish",
+                "Kurs mavzusiga aloqasi bo‘lmagan boshqa ishlar",
+              ],
+              ru: [
+                "Составление недельного плана обучения или подготовка набора переиспользуемых промптов",
+                "Случайные вопросы без плана и шаблонов",
+                "Задачи, не связанные с темой курса",
+              ],
+              en: [
+                "Building a weekly study plan or preparing a reusable prompt pack",
+                "Asking random questions with no plan or templates",
+                "Tasks unrelated to the course topic",
+              ],
+            },
+            correctIndex: 0,
+            explanation: {
+              uz: "To‘g‘ri! Haftalik o‘quv rejasi yoki promptlar to‘plami o‘rganganlarni kundalik ishga bog‘laydi.",
+              ru: "Верно! Недельный план или набор промптов связывает теорию с ежедневной практикой.",
+              en: "Correct! A weekly study plan or prompt pack connects what you learned to everyday practice.",
+            },
           },
-          options: {
-            uz: [
-              "Faqat bir marta sinab, keyin unutish",
-              "O‘zingizning real vazifangizda ishlaydigan va qayta qo‘llash mumkin bo‘lgan shablon hosil qilish",
-              "Imkon qadar uzun matn yozish",
-            ],
-            ru: [
-              "Проверить один раз и забыть",
-              "Получить работающий на реальных задачах и переиспользуемый шаблон",
-              "Написать максимально длинный текст",
-            ],
-            en: [
-              "Test once and forget about it",
-              "Have a working, reusable template tested on real tasks",
-              "Write as much text as possible",
-            ],
+          {
+            question: {
+              uz: "Nima uchun tayyor promptlar to‘plami yoki haftalik reja kundalik ishlarda foydali?",
+              ru: "Чем полезен набор готовых промптов или недельный план в повседневной работе?",
+              en: "Why are a prompt pack or weekly study plan helpful in daily work?",
+            },
+            options: {
+              uz: [
+                "Vaqtni tejaydi, tartib beradi va natijani muntazam takrorlashga yordam beradi",
+                "Javoblarni avtomatik tekshirish zaruratini yo‘qotadi",
+                "Faqat bir marta o‘qib qo‘yish uchun kerak",
+              ],
+              ru: [
+                "Экономит время, даёт порядок и помогает стабильно повторять результат",
+                "Отменяет необходимость проверять ответы",
+                "Нужен только для однократного прочтения",
+              ],
+              en: [
+                "Saves time, adds structure, and helps repeat good results consistently",
+                "Eliminates the need to verify answers",
+                "Only useful for reading once",
+              ],
+            },
+            correctIndex: 0,
+            explanation: {
+              uz: "To‘g‘ri! Tayyor shablon va reja ish jarayonini tezlashtiradi va tartibli qiladi.",
+              ru: "Верно! Готовый шаблон и план ускоряют работу и делают её системной.",
+              en: "Correct! A ready template and plan speed up work and keep it structured.",
+            },
           },
-          correctIndex: 1,
-          explanation: {
-            uz: "To‘g‘ri! Real vazifada sinab ko‘rilgan va qayta ishlatish mumkin bo‘lgan shablon amaliy qiymat beradi.",
-            ru: "Верно! Практическую ценность даёт шаблон, проверенный на деле и пригодный для повторного использования.",
-            en: "Correct! Practical value comes from a template tested on real work that you can reuse.",
+          {
+            question: {
+              uz: "Mini-loyihani tuzgandan keyingi eng to‘g‘ri qadam qaysi?",
+              ru: "Какой шаг самый правильный после создания мини-проекта?",
+              en: "What is the best step after creating your mini-project?",
+            },
+            options: {
+              uz: [
+                "Uni amaliy vazifada sinab ko‘rish va qulayligiga qarab yaxshilab borish",
+                "Uni hech qachon ishlatmasdan yopib qo‘yish",
+                "Faqat bitta qismini o‘qib, qolganini tashlab ketish",
+              ],
+              ru: [
+                "Проверить на практике и улучшать по мере использования",
+                "Закрыть и никогда не применять",
+                "Прочитать одну часть и бросить остальное",
+              ],
+              en: [
+                "Test it on a real task and refine it based on how it works",
+                "Close it and never use it",
+                "Read one part and leave the rest",
+              ],
+            },
+            correctIndex: 0,
+            explanation: {
+              uz: "To‘g‘ri! Amalda sinash va bosqichma-bosqich yaxshilash eng yaxshi o‘quv odatidir.",
+              ru: "Верно! Практическая проверка и постепенное улучшение — лучший подход.",
+              en: "Correct! Testing in practice and iterating is the best learning habit.",
+            },
           },
-        },
+        ],
       },
     ],
   },
@@ -429,6 +798,18 @@ export const roadmaps: Record<GoalKey, CourseRoadmap> = {
           ru: "Переменные, условия (`if/else`), списки и функции (`def`) — основа программ на Python. Небольшие функции проще проверять и отлаживать.",
           en: "Variables, conditionals (`if/else`), lists, and functions (`def`) form the core of Python programs. Small functions are easier to test and debug.",
         },
+        badVsGoodPrompt: {
+          bad: {
+            uz: "Yomon so‘rov: «Menga Python’da katta loyiha yozib ber.»",
+            ru: "Слабый запрос: «Напиши большой проект на Python.»",
+            en: "Weak prompt: «Write a big Python project for me.»",
+          },
+          good: {
+            uz: "Yaxshilangan so‘rov: «Python’da ism va darajani qabul qilib, mos salomlashuv qaytaradigan `greet_learner(name, level)` funksiyasini yoz va 3 ta test chaqiruvi ko‘rsat.»",
+            ru: "Улучшенный запрос: «Напиши функцию `greet_learner(name, level)` на Python, возвращающую приветствие под уровень, и покажи 3 тестовых вызова.»",
+            en: "Improved prompt: «Write `greet_learner(name, level)` in Python returning a level-matched greeting and show 3 test calls.»",
+          },
+        },
         example: {
           uz: "`greet_learner(\"Ali\", \"beginner\")` funksiyasini chaqirganda «Salom, Ali! Noldan boshlash bosqichidasiz» kabi aniq matn qaytadi.",
           ru: "Вызов `greet_learner(\"Ali\", \"beginner\")` возвращает понятное приветствие под выбранный уровень.",
@@ -444,6 +825,20 @@ export const roadmaps: Record<GoalKey, CourseRoadmap> = {
           ru: "Напишите функцию приветствия по имени и уровню и проверьте на 3 значениях.",
           en: "Write a greeting function taking name and level and test it with 3 values.",
         },
+        selfCheckCriteria: {
+          uz: [
+            "Funksiya ism va darajani to‘g‘ri qabul qilyaptimi?",
+            "3 xil qiymat bilan tekshirilganda kutilgan natija chiqyaptimi?",
+          ],
+          ru: [
+            "Принимает ли функция имя и уровень?",
+            "Возвращает ли ожидаемый результат на 3 значениях?",
+          ],
+          en: [
+            "Does the function accept name and level?",
+            "Does it return expected output for 3 inputs?",
+          ],
+        },
         exerciseTip: {
           uz: "Avval kichik funksiyalar yozib, ularni alohida sinab ko‘ring — keyin ularni bitta dasturga birlashtiring.",
           ru: "Сначала напишите и проверьте небольшие функции по отдельности, затем объедините их.",
@@ -454,255 +849,38 @@ export const roadmaps: Record<GoalKey, CourseRoadmap> = {
           ru: "Напиши простую функцию на Python, которая принимает имя и уровень пользователя и возвращает приветствие, с пояснением каждой строки.",
           en: "Write a simple Python function taking a user's name and level and returning a tailored greeting, explaining each line.",
         },
-        quiz: {
-          question: {
-            uz: "Nima uchun dasturni kichik funksiyalarga bo‘lib yozish foydali?",
-            ru: "Зачем разбивать программу на небольшие функции?",
-            en: "Why is breaking code into small functions helpful?",
+        quizzes: [
+          {
+            question: {
+              uz: "Nima uchun dasturni kichik funksiyalarga bo‘lib yozish foydali?",
+              ru: "Почему полезно разбивать код на небольшие функции?",
+              en: "Why is splitting code into small functions helpful?",
+            },
+            options: {
+              uz: [
+                "Har bir qismni alohida tekshirish va xatoni tez topish oson bo‘ladi",
+                "Kod o‘qishga qiyinroq bo‘lishi uchun",
+                "Funksiya yozmasdan yozish mumkin bo‘lmagani uchun",
+              ],
+              ru: [
+                "Проще проверять каждую часть отдельно и быстрее находить ошибки",
+                "Чтобы усложнить чтение кода",
+                "Потому что иначе код не запускается",
+              ],
+              en: [
+                "It is easier to test each part separately and locate bugs faster",
+                "To make code harder to read",
+                "Because Python cannot run without functions",
+              ],
+            },
+            correctIndex: 0,
+            explanation: {
+              uz: "To‘g‘ri! Kichik funksiyalar kodni tartibli va tekshirishga qulay qiladi.",
+              ru: "Верно! Небольшие функции делают код понятнее и проще для тестирования.",
+              en: "Correct! Small functions keep code organized and easier to test.",
+            },
           },
-          options: {
-            uz: [
-              "Har bir bo‘lakni alohida sinash va xatoni topish oson bo‘ladi",
-              "Kod faqat uzunroq ko‘rinishi uchun",
-              "Funksiyalar dasturni avtomatik tarjima qiladi",
-            ],
-            ru: [
-              "Проще тестировать каждую часть отдельно и находить ошибки",
-              "Только чтобы код выглядел длиннее",
-              "Функции автоматически переводят код",
-            ],
-            en: [
-              "Easier to test each part separately and locate bugs",
-              "Only to make the code longer",
-              "Functions automatically translate code",
-            ],
-          },
-          correctIndex: 0,
-          explanation: {
-            uz: "To‘g‘ri! Kichik funksiyalar kodni o‘qish, tekshirish va qayta ishlatishni ancha osonlashtiradi.",
-            ru: "Верно! Небольшие функции упрощают чтение, проверку и повторное использование кода.",
-            en: "Correct! Small functions make code easier to read, test, and reuse.",
-          },
-        },
-      },
-      {
-        stepNumber: 2,
-        name: {
-          uz: "Ma’lumotlar va fayllar bilan ishlash",
-          ru: "Работа с данными и файлами",
-          en: "Working with data & files",
-        },
-        objective: {
-          uz: "UTF-8 kodlashda JSON yoki matnli fayllardagi ma’lumotlarni o‘qish, yangilash va xavfsiz saqlash.",
-          ru: "Читать, обновлять и сохранять данные в JSON или текстовых файлах в кодировке UTF-8.",
-          en: "Read, update, and save JSON or text files safely using UTF-8 encoding.",
-        },
-        lesson: {
-          uz: "Amaliy skriptlar ko‘pincha `.txt` yoki `.json` fayllardagi ma’lumotlarni o‘qiydi, o‘zgartiradi va qayta saqlaydi. Fayl strukturasini tartibli tutish va UTF-8 kodlashni ishlatish matn buzilmasligini ta’minlaydi.",
-          ru: "Скрипты часто читают, изменяют и сохраняют данные в `.txt` или `.json`. Аккуратная структура и кодировка UTF-8 сохраняют текст без искажений.",
-          en: "Practical scripts often read, update, and save `.txt` or `.json` files. Clean structure and UTF-8 encoding keep text intact.",
-        },
-        example: {
-          uz: "`tasks.json` faylidagi vazifalar ro‘yxatini o‘qib, yangi vazifa qo‘shasiz va o‘zbekcha harflar buzilmasdan `encoding=\"utf-8\"` bilan qayta saqlaysiz.",
-          ru: "Читаете список задач из `tasks.json`, добавляете задачу и сохраняете с `encoding=\"utf-8\"`.",
-          en: "Read a task list from `tasks.json`, add a task, and save with `encoding=\"utf-8\"`.",
-        },
-        practiceExercise: {
-          uz: "3 ta qisqa eslatma yoki vazifadan iborat `tasks.json` fayl yarating, uni Python orqali o‘qing, yangi vazifa qo‘shing va faylga qayta yozib qo‘ying.",
-          ru: "Создайте `tasks.json` с 3 задачами, прочитайте его в Python, добавьте новую задачу и сохраните.",
-          en: "Create `tasks.json` with 3 items, read it in Python, append a new item, and write it back.",
-        },
-        task: {
-          uz: "JSON faylni o‘qiydigan, yangi element qo‘shadigan va UTF-8 formatda saqlaydigan skript tayyorlang.",
-          ru: "Подготовьте скрипт, который читает JSON, добавляет элемент и сохраняет в UTF-8.",
-          en: "Write a script that reads a JSON file, appends an item, and saves in UTF-8.",
-        },
-        exerciseTip: {
-          uz: "Fayl o‘qish va yozishda xatolar yuz bermasligi uchun UTF-8 kodlash va sodda strukturalardan boshlang.",
-          ru: "Начинайте с простых структур данных и явно указывайте UTF-8 при работе с файлами.",
-          en: "Start with simple data structures and specify UTF-8 when reading or writing files.",
-        },
-        samplePrompt: {
-          uz: "Python’da oddiy JSON ro‘yxatni o‘qib, ichidagi elementlarni ekranga chiqaradigan va yangi yozuv qo‘shadigan qisqa namuna kod yoz.",
-          ru: "Напиши короткий пример на Python, который читает JSON-список, выводит элементы и добавляет новую запись.",
-          en: "Write a short Python example that reads a JSON list, prints its items, and appends a new entry.",
-        },
-        quiz: {
-          question: {
-            uz: "Matnli fayllar bilan ishlashda UTF-8 kodlash nima uchun tavsiya etiladi?",
-            ru: "Почему при работе с текстовыми файлами рекомендуют кодировку UTF-8?",
-            en: "Why is UTF-8 recommended when working with text files?",
-          },
-          options: {
-            uz: [
-              "Har xil tillardagi harflar (jumladan o‘zbekcha belgilar) buzilmasligi uchun",
-              "Faylni avtomatik o‘chirish uchun",
-              "Faqat raqamlarni saqlash uchun",
-            ],
-            ru: [
-              "Чтобы не искажались символы разных языков, включая кириллицу и латиницу",
-              "Чтобы автоматически удалять файл",
-              "Только для хранения чисел",
-            ],
-            en: [
-              "To preserve characters across languages without corruption",
-              "To automatically delete the file",
-              "Only to store numbers",
-            ],
-          },
-          correctIndex: 0,
-          explanation: {
-            uz: "To‘g‘ri! UTF-8 turli alifbodagi harflarning to‘g‘ri saqlanishi va o‘qilishini ta’minlaydi.",
-            ru: "Верно! UTF-8 корректно сохраняет и считывает символы разных алфавитов.",
-            en: "Correct! UTF-8 preserves characters across scripts accurately.",
-          },
-        },
-      },
-      {
-        stepNumber: 3,
-        name: {
-          uz: "AI API’ga ulanish",
-          ru: "Подключение к AI API",
-          en: "Connecting to an AI API",
-        },
-        objective: {
-          uz: "API kalitni muhit o‘zgaruvchisidan xavfsiz o‘qib, AI’ga so‘rov yuborish va bo‘sh/xato holatlarni boshqarish.",
-          ru: "Безопасно читать API-ключ из переменных окружения, отправлять запрос к ИИ и обрабатывать пустой ввод/ошибки.",
-          en: "Read API keys from environment variables, send AI requests, and handle empty input or errors.",
-        },
-        lesson: {
-          uz: "Python dasturini AI modelga ulashda API kalitni muhit o‘zgaruvchisidan (`os.getenv` yoki `.env`) olish, kiruvchi matn bo‘sh emasligini tekshirish va javob kelmasa xatoni chiroyli qayta ishlash muhim.",
-          ru: "При подключении к AI API берите ключ из переменных окружения (`os.getenv` или `.env`), проверяйте пустой ввод и аккуратно обрабатывайте ошибки.",
-          en: "When calling an AI API, read keys from environment variables (`os.getenv` or `.env`), guard against empty input, and handle errors cleanly.",
-        },
-        example: {
-          uz: "Kodda kalit yozish o‘rniga `os.getenv(\"GEMINI_API_KEY\")` ishlatasiz; agar matn bo‘sh bo‘lsa, API’ga so‘rov yubormasdan foydalanuvchiga xabar chiqarasiz.",
-          ru: "Вместо жёстко вшитого ключа используйте `os.getenv(\"GEMINI_API_KEY\")` и не вызывайте API при пустом тексте.",
-          en: "Use `os.getenv(\"GEMINI_API_KEY\")` instead of hardcoding keys, and return early on empty input.",
-        },
-        practiceExercise: {
-          uz: "Foydalanuvchidan qisqa savol oladigan, kalit bor-yo‘qligini tekshiradigan va AI javobini ekranga chiqaradigan kichik skript skeletini yozib, bo‘sh matn yuborilganda nima bo‘lishini sinang.",
-          ru: "Напишите скелет скрипта с проверкой ключа и пустого ввода и посмотрите, как он ведёт себя при пустой строке.",
-          en: "Write a small script skeleton checking for the key and empty input, and test what happens on blank input.",
-        },
-        task: {
-          uz: "Kalitni muhit o‘zgaruvchisidan oladigan va bo‘sh kirishni tekshiradigan minimal skript tuzilmasini yozing.",
-          ru: "Напишите минимальную структуру скрипта, берущего ключ из окружения и проверяющего пустой ввод.",
-          en: "Write a minimal script structure reading a key from the environment and checking empty input.",
-        },
-        exerciseTip: {
-          uz: "API kalitni kod ichida qoldirmang, muhit o‘zgaruvchisi (env) orqali o‘qing va javob kelmasa xatoni chiroyli ushlang.",
-          ru: "Не храните ключи в коде — читайте их из окружения и обрабатывайте ошибки при сбоях.",
-          en: "Never hardcode API keys; read from environment variables and handle errors gracefully.",
-        },
-        samplePrompt: {
-          uz: "Python’da foydalanuvchidan savol olib, uni AI modelga yuboradigan va qisqa javobni terminalga chiqaradigan minimal skript tuzilmasini tushuntir.",
-          ru: "Объясни минимальную структуру скрипта на Python, который принимает вопрос, отправляет в ИИ и выводит краткий ответ в терминал.",
-          en: "Explain a minimal Python script structure that takes a prompt, sends it to an AI model, and prints a concise answer.",
-        },
-        quiz: {
-          question: {
-            uz: "API kalitni to‘g‘ridan-to‘g‘ri kod ichiga yozib qo‘yish nima uchun tavsiya etilmaydi?",
-            ru: "Почему не стоит записывать API-ключ прямо в исходный код?",
-            en: "Why should you avoid hardcoding an API key directly in source code?",
-          },
-          options: {
-            uz: [
-              "Kod boshqalarga ko‘ringanda yoki GitHub’ga tushganda kalit oshkor bo‘lib qolishi mumkin",
-              "Python faqat bitta kalitni taniydi",
-              "Kalit kodni sekinlashtiradi",
-            ],
-            ru: [
-              "Ключ может утечь при передаче кода или публикации на GitHub",
-              "Python поддерживает только один ключ",
-              "Ключ замедляет выполнение кода",
-            ],
-            en: [
-              "The key can be exposed when sharing code or pushing to GitHub",
-              "Python only supports one key",
-              "Keys slow down execution",
-            ],
-          },
-          correctIndex: 0,
-          explanation: {
-            uz: "To‘g‘ri! Maxfiy kalitlarni muhit o‘zgaruvchilarida saqlash xavfsizlikni ta’minlaydi.",
-            ru: "Верно! Хранение секретов в переменных окружения защищает ваши ключи.",
-            en: "Correct! Storing secrets in environment variables keeps your credentials safe.",
-          },
-        },
-      },
-      {
-        stepNumber: 4,
-        name: {
-          uz: "Yakuniy mini-loyiha",
-          ru: "Итоговый мини-проект",
-          en: "Capstone mini-project",
-        },
-        objective: {
-          uz: "Bitta aniq kirish va bitta aniq natija bilan ishlaydigan minimal matn xulosalovchi yoki savol-javob skriptini yig‘ish.",
-          ru: "Собрать минимальный рабочий скрипт суммаризации или Q&A с одним входом и понятным выходом.",
-          en: "Build a minimal working summarizer or Q&A script with a clear input and output.",
-        },
-        lesson: {
-          uz: "Yangi AI ilovani bir urinishda katta tizim qilib qurish o‘rniga, avval bitta aniq vazifani (masalan, matnni 3 bandda xulosalash) bajaradigan eng sodda ishlaydigan versiyani yig‘ing, keyin foydalanuvchi qulayligini qo‘shing.",
-          ru: "Вместо большой системы с первого захода соберите сначала простой рабочий вариант под одну задачу (например, сводка из 3 пунктов), затем улучшайте.",
-          en: "Instead of building a large system upfront, ship a minimal working version for one clear task (like a 3-point summary) first, then iterate.",
-        },
-        example: {
-          uz: "1-versiyada faqat bitta uzun matnni berib, 3 ta qisqa xulosa nuqtasini oluvchi funksiya qilasiz; ishga tushgach, natijani faylga saqlashni qo‘shasiz.",
-          ru: "В первой версии функция берёт текст и возвращает 3 пункта сводки; позже можно добавить сохранение в файл.",
-          en: "In v1, a function takes text and returns 3 summary bullets; saving to a file can come next.",
-        },
-        practiceExercise: {
-          uz: "Matn kiritilganda qisqa xulosa chiqaradigan kichik loyiha uchun 3–4 bosqichli reja tuzing va asosiy kirish-chiqish funksiyasini yozib ko‘ring.",
-          ru: "Составьте план из 3–4 шагов для мини-скрипта суммаризации и напишите основную функцию входа-выхода.",
-          en: "Outline a 3–4 step plan for a small summarizer script and write its core input-output function.",
-        },
-        task: {
-          uz: "1 ta kirish matni olib, 3 ta asosiy xulosa qaytaradigan mini-loyiha skeletini va ishga tushirish rejasini tayyorlang.",
-          ru: "Подготовьте скелет мини-проекта (входной текст -> 3 пункта сводки) и план запуска.",
-          en: "Prepare a mini-project skeleton (input text -> 3 summary points) and a run plan.",
-        },
-        exerciseTip: {
-          uz: "Avval eng sodda ishlaydigan versiyani qiling (1 ta input va 1 ta javob), keyin yaxshilashga o‘ting.",
-          ru: "Сначала сделайте самый простой рабочий вариант (1 вход и 1 выход), затем развивайте.",
-          en: "Start with the simplest working version (1 input, 1 output), then iterate.",
-        },
-        samplePrompt: {
-          uz: "Kichik matn tahlil qiluvchi loyiha uchun 4 bosqichli arxitektura va birinchi ishga tushirish rejasini tuzib ber.",
-          ru: "Составь 4-шаговую архитектуру и план первого запуска для небольшого скрипта анализа текста.",
-          en: "Outline a 4-step architecture and first-run plan for a small text-analysis script.",
-        },
-        quiz: {
-          question: {
-            uz: "Yangi mini-loyihani boshlashda qaysi yondashuv eng qulay?",
-            ru: "Какой подход удобнее при старте нового мини-проекта?",
-            en: "Which approach works best when starting a new mini-project?",
-          },
-          options: {
-            uz: [
-              "Avval minimal ishlaydigan versiyani qurish, keyin bosqichma-bosqich kengaytirish",
-              "Hamma funksiyani bir kunda tugatishga urinib, sinamasdan qoldirish",
-              "Faqat dizayn chizib, ishga tushirmaslik",
-            ],
-            ru: [
-              "Сначала сделать минимальный рабочий вариант и развивать по шагам",
-              "Пытаться сделать всё за один день без проверки",
-              "Ограничиться схемой и не запускать",
-            ],
-            en: [
-              "Build a minimal working version first, then expand step by step",
-              "Try to finish everything in a day without testing",
-              "Only sketch it without running anything",
-            ],
-          },
-          correctIndex: 0,
-          explanation: {
-            uz: "To‘g‘ri! Minimal ishlaydigan versiya tez natija ko‘rsatish va xatolarni erta aniqlashga yordam beradi.",
-            ru: "Верно! Минимальный рабочий вариант быстрее даёт результат и помогает раньше заметить ошибки.",
-            en: "Correct! A minimal working version gives early feedback and surfaces issues sooner.",
-          },
-        },
+        ],
       },
     ],
   },
@@ -713,9 +891,9 @@ export const roadmaps: Record<GoalKey, CourseRoadmap> = {
       en: "AI Automation & Agents",
     },
     subtitle: {
-      uz: "Takrorlanuvchi vazifalarni avtomatlashtirish va aqlli ketma-ketliklar (workflow) qurish.",
-      ru: "Автоматизация повторяющихся задач и построение надёжных цепочек действий (workflow).",
-      en: "Automating repetitive tasks and building reliable step-by-step workflows.",
+      uz: "Takrorlanuvchi jarayonlarni avtomatlashtirish, ma’lumot oqimlarini boshqarish va foydali ssenariylar yaratish.",
+      ru: "Автоматизация повторяющихся процессов, управление потоками данных и создание сценариев.",
+      en: "Automate repetitive workflows, manage data flows, and build practical scenarios.",
     },
     modules: [
       {
@@ -726,289 +904,98 @@ export const roadmaps: Record<GoalKey, CourseRoadmap> = {
           en: "Automation logic & triggers",
         },
         objective: {
-          uz: "Jarayonni ishga tushiradigan trigger va ketma-ket qadamlarni aniq sxema ko‘rinishida ajratib olish.",
-          ru: "Выделять триггер запуска и последовательные шаги в виде понятной схемы.",
-          en: "Map out the trigger and sequential steps into a clear workflow diagram.",
+          uz: "Jarayonni boshlaydigan hodisa (trigger), kiruvchi ma’lumot, AI ishlovi va yakuniy natijani ketma-ket sxemada ifodalash.",
+          ru: "Описывать цепочку из события-триггера, входных данных, обработки ИИ и результата.",
+          en: "Map a flow of trigger event, input data, AI step, and final output.",
         },
         lesson: {
-          uz: "Har bir avtomatlashtirish oqimi boshlanish nuqtasiga — triggerga (masalan, yangi xabar, so‘rov yoki belgilangan vaqt) va aniq ketma-ket bosqichlarga tayanadi. Qadamlar aniq bo‘lsa, jarayonni boshqarish va tekshirish oson bo‘ladi.",
-          ru: "Любой сценарий опирается на триггер (новое сообщение, запрос или расписание) и чёткие шаги. Когда шаги ясны, процесс проще проверять и поддерживать.",
-          en: "Every automation starts from a trigger (a new message, request, or schedule) and runs clear steps. Explicit steps make workflows easier to test and maintain.",
+          uz: "Har qanday avtomatlashtirish jarayoni 4 asosiy bo‘g‘indan iborat: hodisa (trigger — nima jarayonni boshlaydi), kiruvchi ma’lumot (input), AI bosqichi (tahlil/tasnif/xulosa) va natija (output).",
+          ru: "Любой сценарий автоматизации состоит из 4 звеньев: триггер, входные данные, шаг обработки ИИ и результат.",
+          en: "Every automation flow has 4 core links: trigger, input data, AI processing step, and output.",
+        },
+        badVsGoodPrompt: {
+          bad: {
+            uz: "Yomon so‘rov: «Menga hamma ishni o‘zi qiladigan agent yasab ber.»",
+            ru: "Слабый запрос: «Сделай агента, который сам делает всю работу.»",
+            en: "Weak prompt: «Build an agent that does everything automatically.»",
+          },
+          good: {
+            uz: "Yaxshilangan so‘rov: «Yangi xabar kelganda uni qabul qilib, Savol / Muammo / Taklifga ajratadigan 4 qadamli (Trigger -> Kirish -> AI -> Natija) oddiy sxema yoz.»",
+            ru: "Улучшенный запрос: «Опиши простой 4-шаговый сценарий (Триггер -> Вход -> ИИ -> Результат), который классифицирует новое сообщение на Вопрос / Проблему / Предложение.»",
+            en: "Improved prompt: «Write a simple 4-step flow (Trigger -> Input -> AI -> Output) that classifies a new message into Question / Issue / Idea.»",
+          },
         },
         example: {
-          uz: "Trigger: yangi murojaat keldi -> 2-qadam: matnni o‘qi -> 3-qadam: AI qisqa xulosa yozsin -> 4-qadam: mas’ulga yuborilsin.",
-          ru: "Триггер: пришла заявка -> Шаг 2: прочитать текст -> Шаг 3: ИИ делает краткую сводку -> Шаг 4: отправить ответственному.",
-          en: "Trigger: new request arrives -> Step 2: read text -> Step 3: AI writes short summary -> Step 4: send to owner.",
+          uz: "Yangi murojaat keladi (trigger) -> matn olinadi (kirish) -> toifaga ajratiladi (AI) -> qisqa javob qoralamasi tayyorlanadi (natija).",
+          ru: "Поступает новое обращение (триггер) -> берётся текст (вход) -> определяется категория (ИИ) -> готовится черновик ответа (результат).",
+          en: "A new message arrives (trigger) -> text is read (input) -> sorted into a category (AI) -> draft reply is prepared (output).",
         },
         practiceExercise: {
-          uz: "Kundalik takrorlanadigan 1 ta jarayonni oling va uni «Trigger -> Kiruvchi ma’lumot -> AI ishlovi -> Natija» ko‘rinishida 4 bosqichli sxema qilib yozing.",
-          ru: "Возьмите 1 повторяющийся процесс и опишите в 4 шага: «Триггер -> Вход -> Обработка ИИ -> Результат».",
-          en: "Pick 1 recurring process and write a 4-step flow: Trigger -> Input -> AI step -> Output.",
+          uz: "Kundalik 1 ta jarayon uchun Trigger -> Kirish -> AI -> Natija ketma-ketligini yozing va har bir qadam nima qilishini 1 gapdan izohlang.",
+          ru: "Опишите цепочку Триггер -> Вход -> ИИ -> Результат для 1 процесса и поясните каждый шаг в одном предложении.",
+          en: "Write Trigger -> Input -> AI -> Output for 1 process and explain each step in one sentence.",
         },
         task: {
-          uz: "1 ta jarayon uchun trigger va 4 ta ketma-ket bosqichdan iborat sxema yozing.",
-          ru: "Опишите триггер и 4 последовательных шага для одного процесса.",
-          en: "Write a trigger and 4 sequential steps for 1 workflow.",
+          uz: "1 ta jarayon uchun Trigger -> Kirish -> AI -> Natija sxemasini tuzing.",
+          ru: "Составьте схему Триггер -> Вход -> ИИ -> Результат для 1 процесса.",
+          en: "Create a Trigger -> Input -> AI -> Output flow for 1 process.",
+        },
+        selfCheckCriteria: {
+          uz: [
+            "Trigger va natija aniq ajratilganmi?",
+            "Jarayon ortiqcha murakkablashtirilmasdan sodda tuzilganmi?",
+          ],
+          ru: [
+            "Чётко ли выделены триггер и результат?",
+            "Проста ли схема без лишней сложности?",
+          ],
+          en: [
+            "Are the trigger and output clearly separated?",
+            "Is the flow simple without unnecessary complexity?",
+          ],
         },
         exerciseTip: {
-          uz: "Har bir avtomatlashtirishni «Agar [hodisa] bo‘lsa -> [ma’lumotni ol] -> [AI ishlasin] -> [natijani yubor]» ko‘rinishida yozing.",
-          ru: "Формулируйте сценарий как: «Если [событие] -> [взять данные] -> [обработать ИИ] -> [отправить результат]».",
-          en: "Frame workflows as: If [event] -> [get input] -> [process with AI] -> [send output].",
+          uz: "Avval kichik va aniq ssenariydan boshlang — keyin unga qo‘shimcha shartlar qo‘shasiz.",
+          ru: "Начинайте с небольшого понятного сценария и добавляйте условия постепенно.",
+          en: "Start with a small, clear scenario and add conditions step by step.",
         },
         samplePrompt: {
-          uz: "Yangi so‘rov kelganda uni qabul qilib, qisqa xulosa tayyorlaydigan avtomatlashtirish ssenariysining 4 ta bosqichini yozib ber.",
-          ru: "Опиши 4 шага сценария автоматизации, который принимает новый запрос и готовит краткую сводку.",
-          en: "Write 4 steps for an automation workflow that takes a new request and produces a short summary.",
+          uz: "Yangi murojaat kelganda uni qisqa tahlil qilib, toifaga ajratadigan Trigger -> Kirish -> AI -> Natija sxemasini tuzib ber.",
+          ru: "Составь схему Триггер -> Вход -> ИИ -> Результат для анализа и классификации нового обращения.",
+          en: "Create a Trigger -> Input -> AI -> Output flow to analyze and classify a new inquiry.",
         },
-        quiz: {
-          question: {
-            uz: "Avtomatlashtirishda «trigger» nimani bildiradi?",
-            ru: "Что означает «триггер» в автоматизации?",
-            en: "What does a «trigger» mean in automation?",
+        quizzes: [
+          {
+            question: {
+              uz: "Avtomatlashtirishda «trigger» nimani bildiradi?",
+              ru: "Что означает «триггер» в автоматизации?",
+              en: "What does a «trigger» mean in automation?",
+            },
+            options: {
+              uz: [
+                "Jarayonni ishga tushiradigan boshlang‘ich hodisa",
+                "Faqat yakuniy hisobot fayli",
+                "Ma’lumotlarni o‘chirib tashlash tugmasi",
+              ],
+              ru: [
+                "Стартовое событие, которое запускает процесс",
+                "Только итоговый файл отчёта",
+                "Кнопка удаления данных",
+              ],
+              en: [
+                "The starting event that kicks off the workflow",
+                "Only the final report file",
+                "A button that deletes data",
+              ],
+            },
+            correctIndex: 0,
+            explanation: {
+              uz: "To‘g‘ri! Trigger — jarayonni boshlaydigan hodisa (masalan, yangi xabar kelishi).",
+              ru: "Верно! Триггер — это событие, запускающее сценарий (например, новое сообщение).",
+              en: "Correct! A trigger is the event that starts the workflow (such as a new message).",
+            },
           },
-          options: {
-            uz: [
-              "Jarayonni ishga tushiradigan boshlang‘ich hodisa yoki shart",
-              "Yakuniy hisobot fayli",
-              "Serverni o‘chirish tugmasi",
-            ],
-            ru: [
-              "Начальное событие или условие, запускающее процесс",
-              "Итоговый файл отчёта",
-              "Кнопка отключения сервера",
-            ],
-            en: [
-              "The initial event or condition that starts the workflow",
-              "The final report file",
-              "A button that shuts down the server",
-            ],
-          },
-          correctIndex: 0,
-          explanation: {
-            uz: "To‘g‘ri! Trigger jarayon qachon boshlanishini belgilaydi.",
-            ru: "Верно! Триггер определяет момент запуска сценария.",
-            en: "Correct! A trigger defines when the workflow starts.",
-          },
-        },
-      },
-      {
-        stepNumber: 2,
-        name: {
-          uz: "Ma’lumot oqimi va filtrlash",
-          ru: "Поток данных и фильтрация",
-          en: "Data flow & filtering",
-        },
-        objective: {
-          uz: "Bo‘sh yoki keraksiz kiruvchi ma’lumotlarni oldindan ajratib, faqat foydali ma’lumotni keyingi bosqichga o‘tkazish.",
-          ru: "Отсеивать пустые или нерелевантные данные до шага ИИ и пропускать только нужное.",
-          en: "Filter out empty or irrelevant inputs before AI processing so only useful items pass through.",
-        },
-        lesson: {
-          uz: "Avtomatlashtirilgan oqimga keladigan ma’lumotlar doim ham toza yoki foydali bo‘lavermaydi. Bo‘sh xabarlar, ortiqcha belgilar yoki keraksiz yozuvlarni oldindan filtrlash keyingi bosqichlarning aniq va barqaror ishlashini ta’minlaydi.",
-          ru: "Входящие данные не всегда полезны или чисты. Предварительная фильтрация пустых и лишних сообщений делает следующие шаги надёжнее.",
-          en: "Incoming data is not always clean or relevant. Filtering empty or noisy messages early keeps downstream steps reliable.",
-        },
-        example: {
-          uz: "Faqat «...» yoki bo‘sh satrdan iborat xabar darhol to‘xtatiladi, mazmunli savol yoki murojaat esa AI bosqichiga yuboriladi.",
-          ru: "Пустая строка или «...» останавливаются сразу, а осмысленный вопрос уходит на следующий шаг.",
-          en: "Empty lines or «...» stop early, while meaningful questions proceed to the AI step.",
-        },
-        practiceExercise: {
-          uz: "5 ta namuna xabar (bo‘sh matn, faqat belgi, foydali savol, uzun murojaat, takroriy xabar) tuzib, qaysilarini o‘tkazib, qaysilarini filtrlash kerakligini belgilang.",
-          ru: "Составьте 5 примеров сообщений и отметьте, какие нужно пропустить дальше, а какие отфильтровать.",
-          en: "Create 5 sample messages and mark which ones should pass through vs. be filtered out.",
-        },
-        task: {
-          uz: "5 ta namuna xabarni «O‘tkazish» va «Filtrlash» guruhlariga ajratib, qoidasini yozing.",
-          ru: "Разделите 5 примеров на «Пропустить» и «Отфильтровать» и сформулируйте правило.",
-          en: "Sort 5 sample messages into Pass and Filter and state the rule.",
-        },
-        exerciseTip: {
-          uz: "Bo‘sh yoki keraksiz ma’lumotlarni oldindan filtrlash ortiqcha ishlov va xatolarni kamaytiradi.",
-          ru: "Фильтрация пустых и лишних данных заранее снижает лишнюю обработку и ошибки.",
-          en: "Filtering empty or irrelevant inputs early reduces wasted runs and errors.",
-        },
-        samplePrompt: {
-          uz: "Kiruvchi foydalanuvchi xabarlaridan spam yoki bo‘sh matnlarni ajratib olish uchun qanday filtrlash qoidalarini qo‘yish mumkinligini ayt.",
-          ru: "Подскажи правила фильтрации, чтобы отсеивать пустые или нерелевантные входящие сообщения.",
-          en: "Suggest simple filter rules to screen out empty or irrelevant incoming messages.",
-        },
-        quiz: {
-          question: {
-            uz: "Ma’lumotni AI bosqichiga yuborishdan oldin filtrlash nima beradi?",
-            ru: "Что даёт фильтрация данных до шага с ИИ?",
-            en: "What is the benefit of filtering data before the AI step?",
-          },
-          options: {
-            uz: [
-              "Keraksiz ma’lumotni kamaytirib, natijani aniqroq qiladi",
-              "Barcha matnlarni o‘chirib tashlaydi",
-              "Filtrlash faqat rangni o‘zgartiradi",
-            ],
-            ru: [
-              "Убирает лишний шум и повышает точность обработки",
-              "Удаляет все сообщения",
-              "Только меняет цвет",
-            ],
-            en: [
-              "Reduces noise and improves downstream accuracy",
-              "Deletes all messages",
-              "Only changes colors",
-            ],
-          },
-          correctIndex: 0,
-          explanation: {
-            uz: "To‘g‘ri! Toza va saralangan ma’lumot ishlov berishni soddalashtiradi.",
-            ru: "Верно! Чистые и отобранные данные упрощают дальнейшую обработку.",
-            en: "Correct! Clean, filtered inputs keep processing focused and reliable.",
-          },
-        },
-      },
-      {
-        stepNumber: 3,
-        name: {
-          uz: "AI bosqichini jarayonga qo‘shish",
-          ru: "Добавление шага ИИ в процесс",
-          en: "Adding an AI step to the flow",
-        },
-        objective: {
-          uz: "Avtomatlashtirilgan oqimda AI’dan bir xil tuzilmada (masalan, toifa + qisqa javob) javob olish.",
-          ru: "Получать от ИИ внутри сценария ответ в единой структуре (например, категория + краткий ответ).",
-          en: "Get structured outputs from AI inside a workflow (e.g., category + short reply).",
-        },
-        lesson: {
-          uz: "Oqim ichida AI’dan aniq vazifa (masalan, murojaat turini aniqlash yoki qisqa javob tayyorlash) so‘ralganda, chiqish formatini oldindan belgilash natijani keyingi bosqichda yoki odam o‘qiganda tushunarli qiladi.",
-          ru: "Когда шаг ИИ классифицирует запрос или готовит черновик ответа, заданный формат упрощает чтение и следующие шаги.",
-          en: "When an AI step classifies requests or drafts replies, specifying the output format makes results consistent and easy to act on.",
-        },
-        example: {
-          uz: "Har bir murojaatga javoban AI: «Toifa: Muammo | Qisqa javob: ...» ko‘rinishida bir xil qolipda javob qaytaradi.",
-          ru: "На каждое обращение ИИ отвечает по шаблону: «Категория: Проблема | Краткий ответ: ...».",
-          en: "For each request, AI replies in a consistent format: «Category: Issue | Short reply: ...».",
-        },
-        practiceExercise: {
-          uz: "3 xil foydalanuvchi murojaati bilan promptni sinab ko‘ring va javob har safar bir xil tuzilmada (masalan, Toifa + Qisqa javob) chiqayotganini tekshiring.",
-          ru: "Проверьте промпт на 3 разных обращениях и убедитесь, что формат ответа остаётся единым.",
-          en: "Test the prompt on 3 different inputs and check that the response format stays consistent.",
-        },
-        task: {
-          uz: "3 xil murojaatni «Savol / Muammo / Taklif»ga ajratib, bir xil formatda javob beradigan promptni sinang.",
-          ru: "Проверьте промпт, который делит 3 обращения на «Вопрос / Проблема / Предложение» в едином формате.",
-          en: "Test a prompt classifying 3 inputs into Question / Issue / Idea in a consistent format.",
-        },
-        exerciseTip: {
-          uz: "AI javobi qat’iy formatda (masalan, kategoriya + qisqa javob) chiqishi uchun aniq ko‘rsatma bering.",
-          ru: "Задайте чёткий шаблон ответа (например, категория + краткий текст).",
-          en: "Specify a clear response template (such as category + short reply).",
-        },
-        samplePrompt: {
-          uz: "Mijoz murojaatini 'Savol', 'Muammo' yoki 'Taklif' turiga ajratib, mos javob qoralamasini chiqaradigan ko‘rsatma (prompt) yozib ber.",
-          ru: "Напиши промпт, который классифицирует обращение на «Вопрос», «Проблему» или «Предложение» и даёт черновик ответа.",
-          en: "Write a prompt that classifies a message as Question, Issue, or Idea and provides a draft reply.",
-        },
-        quiz: {
-          question: {
-            uz: "Avtomatlashtirishda AI javob formatini aniq ko‘rsatish nima uchun muhim?",
-            ru: "Зачем в автоматизации явно задавать формат ответа ИИ?",
-            en: "Why is specifying AI output format important in automation?",
-          },
-          options: {
-            uz: [
-              "Keyingi bosqich natijani osongina o‘qishi va tartibli ishlatishi uchun",
-              "Format ko‘rsatish javobni bekor qiladi",
-              "Bu faqat rasm chizish uchun kerak",
-            ],
-            ru: [
-              "Чтобы следующий шаг или человек легко читал и использовал результат",
-              "Формат отменяет ответ",
-              "Это нужно только для рисования",
-            ],
-            en: [
-              "So downstream steps or readers can parse and use the output cleanly",
-              "Formatting cancels the response",
-              "It is only for drawing images",
-            ],
-          },
-          correctIndex: 0,
-          explanation: {
-            uz: "To‘g‘ri! Belgilangan format natijani keyingi qadamda to‘g‘ri ishlatishga yordam beradi.",
-            ru: "Верно! Единый формат помогает надёжно использовать результат дальше.",
-            en: "Correct! Consistent formatting keeps downstream steps predictable.",
-          },
-        },
-      },
-      {
-        stepNumber: 4,
-        name: {
-          uz: "Yakuniy mini-loyiha",
-          ru: "Итоговый мини-проект",
-          en: "Capstone mini-project",
-        },
-        objective: {
-          uz: "Tayyor ssenariyni kamida 3 xil test holatida tekshirib, kutilmagan xatolarni oldindan aniqlash.",
-          ru: "Проверить сценарий минимум на 3 тестовых случаях, чтобы заранее выявить слабые места.",
-          en: "Test your workflow on at least 3 cases to catch edge cases early.",
-        },
-        lesson: {
-          uz: "Tayyor ssenariyni bir nechta sinov holatida (oddiy holat, uzun matn yoki bo‘sh/noto‘g‘ri kirish) tekshirib ko‘rish jarayonning ishonchliligini oshiradi va real ishga tushirishdan oldin kutilmagan xatolarni ko‘rsatadi.",
-          ru: "Проверка сценария на нескольких случаях (обычный ввод, длинный текст, пустой/некорректный ввод) повышает надёжность до запуска.",
-          en: "Testing across normal, long, and empty/edge inputs improves reliability before running on live data.",
-        },
-        example: {
-          uz: "Ssenariyni 1) oddiy savol, 2) 15 qatorlik matn va 3) bo‘sh xabar bilan qo‘lda sinab, qaysi holatda javob o‘zgarishini ko‘rasiz.",
-          ru: "Проверяете сценарий на 1) коротком вопросе, 2) тексте на 15 строк и 3) пустом вводе.",
-          en: "Test on 1) a short question, 2) a 15-line text, and 3) an empty message.",
-        },
-        practiceExercise: {
-          uz: "Ssenariy uchun 3 ta test holatini yozing va har birida kutilgan natija bilan haqiqiy natijani solishtiring.",
-          ru: "Опишите 3 тестовых случая для сценария и сравните ожидаемый и полученный результат.",
-          en: "Write 3 test cases for your workflow and compare expected vs. actual outputs.",
-        },
-        task: {
-          uz: "Oddiy, uzun va bo‘sh/noto‘g‘ri kirish uchun 3 ta test holati tayyorlab, ssenariyni tekshiring.",
-          ru: "Подготовьте 3 теста (обычный, длинный и пустой/некорректный ввод) и проверьте сценарий.",
-          en: "Prepare 3 test cases (normal, long, and empty/invalid input) and test the workflow.",
-        },
-        exerciseTip: {
-          uz: "Avval 1 ta test ma’lumot bilan qo‘lda sinang, keyin takroriy ishga tushirishga o‘tkazing.",
-          ru: "Сначала проверьте вручную на 1 примере, затем переводите в регулярный запуск.",
-          en: "Test manually on 1 example first before running repeatedly.",
-        },
-        samplePrompt: {
-          uz: "Boshlang‘ich avtomatlashtirish loyihasini sinash uchun 3 ta test holati (oddiy holat, uzun matn, noto‘g‘ri kirish) tayyorlab ber.",
-          ru: "Подготовь 3 тестовых случая (обычный ввод, длинный текст, некорректный ввод) для проверки базовой автоматизации.",
-          en: "Create 3 test cases (normal input, long text, invalid input) to test a basic automation.",
-        },
-        quiz: {
-          question: {
-            uz: "Ssenariyni ishga tushirishdan oldin turli test holatlarida sinash nimaga yordam beradi?",
-            ru: "Зачем тестировать сценарий на разных случаях до запуска?",
-            en: "Why test a workflow across varied cases before launch?",
-          },
-          options: {
-            uz: [
-              "Kutilmagan kirish ma’lumotlarida yuzaga kelishi mumkin bo‘lgan xatolarni oldindan ko‘rishga",
-              "Test qilish faqat vaqt ketkazadi",
-              "Sinov faqat dizaynni o‘zgartiradi",
-            ],
-            ru: [
-              "Заранее увидеть проблемы на нестандартных или пустых данных",
-              "Тесты только тратят время",
-              "Проверка меняет только дизайн",
-            ],
-            en: [
-              "Catch issues on edge or empty inputs before live runs",
-              "Testing only wastes time",
-              "Testing only changes visual styling",
-            ],
-          },
-          correctIndex: 0,
-          explanation: {
-            uz: "To‘g‘ri! Turli holatlarda tekshirish jarayonni ancha barqaror qiladi.",
-            ru: "Верно! Проверка на разных сценариях делает процесс устойчивее.",
-            en: "Correct! Testing edge cases makes workflows more dependable.",
-          },
-        },
+        ],
       },
     ],
   },

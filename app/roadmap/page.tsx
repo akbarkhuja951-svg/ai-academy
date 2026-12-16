@@ -12,6 +12,7 @@ import {
   LevelKey,
   levelLabels,
   ProjectType,
+  QuizItem,
   roadmaps,
 } from "@/data/courses";
 import { LangKey, langLabels, uiDictionaries } from "@/data/i18n";
@@ -46,6 +47,67 @@ function readCapstoneMap(): Record<string, unknown> {
   }
 }
 
+function getRequiredCorrectCount(totalQuestions: number): number {
+  if (totalQuestions <= 0) return 0;
+  return Math.max(1, Math.ceil(totalQuestions * 0.7));
+}
+
+function countCorrectAnswers(
+  moduleKey: string,
+  quizzes: QuizItem[],
+  answers: Record<string, number>
+): number {
+  let correct = 0;
+  quizzes.forEach((quiz, qIdx) => {
+    const answerKey = `${moduleKey}-q${qIdx}`;
+    if (answers[answerKey] === quiz.correctIndex) {
+      correct += 1;
+    }
+  });
+  return correct;
+}
+
+const extraLabels: Record<
+  LangKey,
+  {
+    comparisonTitle: string;
+    selfCheckTitle: string;
+    passCriteriaNote: (required: number, total: number) => string;
+    scoreStatus: (correct: number, total: number, passed: boolean) => string;
+  }
+> = {
+  uz: {
+    comparisonTitle: "So‘rovni solishtirish (yomon vs yaxshilangan)",
+    selfCheckTitle: "O‘zini tekshirish mezoni",
+    passCriteriaNote: (required, total) =>
+      `Modul testidan o‘tish mezoni: ${total} ta savoldan kamida ${required} tasiga to‘g‘ri javob berish.`,
+    scoreStatus: (correct, total, passed) =>
+      `Natija: ${correct} / ${total} to‘g‘ri — ${
+        passed ? "O‘tish mezoni bajarildi" : "Davom eting"
+      }`,
+  },
+  ru: {
+    comparisonTitle: "Сравнение запросов (слабый vs улучшенный)",
+    selfCheckTitle: "Критерии самопроверки",
+    passCriteriaNote: (required, total) =>
+      `Критерий прохождения теста модуля: минимум ${required} из ${total} правильных ответов.`,
+    scoreStatus: (correct, total, passed) =>
+      `Результат: ${correct} / ${total} верно — ${
+        passed ? "Критерий выполнен" : "Продолжайте"
+      }`,
+  },
+  en: {
+    comparisonTitle: "Prompt comparison (weak vs improved)",
+    selfCheckTitle: "Self-check criteria",
+    passCriteriaNote: (required, total) =>
+      `Module quiz pass threshold: at least ${required} of ${total} correct answers.`,
+    scoreStatus: (correct, total, passed) =>
+      `Score: ${correct} / ${total} correct — ${
+        passed ? "Threshold met" : "Keep going"
+      }`,
+  },
+};
+
 function RoadmapContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -73,6 +135,7 @@ function RoadmapContent() {
   const [projectCopied, setProjectCopied] = useState(false);
 
   const t = uiDictionaries[lang];
+  const extra = extraLabels[lang];
 
   const syncSnapshotToCloud = useCallback(
     async (overrides?: {
@@ -94,7 +157,7 @@ function RoadmapContent() {
       const nextLevel = overrides?.level ?? level;
       const nextAssessment =
         overrides && "assessment" in overrides
-          ? overrides.assessment ?? null
+          ? (overrides.assessment ?? null)
           : { goal: nextGoal, level: nextLevel };
       const nextCompleted = overrides?.completedModules ?? completedIds;
       const nextCapstone = overrides?.capstoneProjects ?? readCapstoneMap();
@@ -163,14 +226,17 @@ function RoadmapContent() {
     [goal, level, rawGoal, rawLevel, router, applyCapstoneForGoal]
   );
 
-  const saveCompletedToStorage = (nextIds: string[]) => {
-    try {
-      window.localStorage.setItem(COMPLETED_KEY, JSON.stringify(nextIds));
-    } catch {
-      // xato bo'lsa jim o'tkazib yuboramiz
-    }
-    void syncSnapshotToCloud({ completedModules: nextIds });
-  };
+  const saveCompletedToStorage = useCallback(
+    (nextIds: string[]) => {
+      try {
+        window.localStorage.setItem(COMPLETED_KEY, JSON.stringify(nextIds));
+      } catch {
+        // xato bo'lsa jim o'tkazib yuboramiz
+      }
+      void syncSnapshotToCloud({ completedModules: nextIds });
+    },
+    [syncSnapshotToCloud]
+  );
 
   const handleSelectLang = (nextLang: LangKey) => {
     setLang(nextLang);
@@ -275,21 +341,24 @@ function RoadmapContent() {
 
   const handleSelectAnswer = (
     moduleKey: string,
+    qIdx: number,
     optionIdx: number,
-    correctIndex: number
+    quizzes: QuizItem[]
   ) => {
-    setSelectedAnswers((prev) => ({
-      ...prev,
-      [moduleKey]: optionIdx,
-    }));
+    const answerKey = `${moduleKey}-q${qIdx}`;
+    const updatedAnswers = {
+      ...selectedAnswers,
+      [answerKey]: optionIdx,
+    };
+    setSelectedAnswers(updatedAnswers);
 
-    if (optionIdx === correctIndex) {
-      setCompletedIds((prev) => {
-        if (prev.includes(moduleKey)) return prev;
-        const next = [...prev, moduleKey];
-        saveCompletedToStorage(next);
-        return next;
-      });
+    const correctCount = countCorrectAnswers(moduleKey, quizzes, updatedAnswers);
+    const requiredCount = getRequiredCorrectCount(quizzes.length);
+
+    if (correctCount >= requiredCount && !completedIds.includes(moduleKey)) {
+      const nextCompleted = [...completedIds, moduleKey];
+      setCompletedIds(nextCompleted);
+      saveCompletedToStorage(nextCompleted);
     }
   };
 
@@ -420,10 +489,14 @@ function RoadmapContent() {
             const moduleKey = `${goal}-${idx}`;
             const isDone = completedIds.includes(moduleKey);
             const isExerciseOpen = openExerciseIdx === idx;
-            const chosenOption = selectedAnswers[moduleKey];
-            const hasAnswered = typeof chosenOption === "number";
-            const isCorrect =
-              hasAnswered && chosenOption === mod.quiz.correctIndex;
+            const totalQuestions = mod.quizzes.length;
+            const requiredCorrect = getRequiredCorrectCount(totalQuestions);
+            const correctCount = countCorrectAnswers(
+              moduleKey,
+              mod.quizzes,
+              selectedAnswers
+            );
+            const passedThreshold = correctCount >= requiredCorrect;
 
             return (
               <div
@@ -480,7 +553,17 @@ function RoadmapContent() {
                 <p className="mt-2.5 text-sm leading-relaxed text-slate-300">
                   <strong>{t.lessonLabel}</strong> {mod.lesson[lang]}
                 </p>
-                <p className="mt-2 text-sm leading-relaxed text-slate-300">
+
+                <div className="mt-3 grid gap-2 rounded-xl border border-slate-800/90 bg-slate-950/60 p-3.5 text-xs sm:grid-cols-2">
+                  <div className="rounded-lg border border-rose-500/20 bg-rose-950/15 p-3 text-rose-200">
+                    {mod.badVsGoodPrompt.bad[lang]}
+                  </div>
+                  <div className="rounded-lg border border-emerald-500/25 bg-emerald-950/15 p-3 text-emerald-200">
+                    {mod.badVsGoodPrompt.good[lang]}
+                  </div>
+                </div>
+
+                <p className="mt-2.5 text-sm leading-relaxed text-slate-300">
                   <strong>{t.exampleLabel}</strong> {mod.example[lang]}
                 </p>
                 <p className="mt-2 text-sm leading-relaxed text-slate-300">
@@ -489,6 +572,17 @@ function RoadmapContent() {
                 <p className="mt-2 text-sm leading-relaxed text-slate-300">
                   <strong>{t.taskLabel}</strong> {mod.task[lang]}
                 </p>
+
+                <div className="mt-3 rounded-xl border border-slate-800/80 bg-slate-950/50 p-3.5 text-xs text-slate-300">
+                  <p className="font-semibold text-indigo-300">
+                    {extra.selfCheckTitle}
+                  </p>
+                  <ul className="mt-1.5 space-y-1">
+                    {mod.selfCheckCriteria[lang].map((criterion) => (
+                      <li key={criterion}>• {criterion}</li>
+                    ))}
+                  </ul>
+                </div>
 
                 {isExerciseOpen && (
                   <div className="mt-4 space-y-4 rounded-xl border border-slate-800 bg-slate-950/80 p-4 text-sm">
@@ -519,58 +613,87 @@ function RoadmapContent() {
                       </p>
                     </div>
 
-                    <div className="rounded-lg border border-slate-800 bg-slate-900/70 p-4">
-                      <p className="text-xs font-semibold uppercase tracking-wider text-indigo-300">
-                        {t.quizTitle}
-                      </p>
-                      <p className="mt-1.5 font-medium text-white">
-                        {mod.quiz.question[lang]}
-                      </p>
-
-                      <div className="mt-3 grid gap-2">
-                        {mod.quiz.options[lang].map((opt, optIdx) => {
-                          const isPicked = chosenOption === optIdx;
-                          return (
-                            <button
-                              type="button"
-                              key={opt}
-                              onClick={() =>
-                                handleSelectAnswer(
-                                  moduleKey,
-                                  optIdx,
-                                  mod.quiz.correctIndex
-                                )
-                              }
-                              className={`rounded-lg border px-3.5 py-2.5 text-left text-xs transition ${
-                                isPicked
-                                  ? optIdx === mod.quiz.correctIndex
-                                    ? "border-emerald-500 bg-emerald-600/20 text-emerald-100"
-                                    : "border-rose-500 bg-rose-600/20 text-rose-100"
-                                  : "border-slate-800 bg-slate-950/70 text-slate-300 hover:border-slate-700"
-                              }`}
-                            >
-                              {opt}
-                            </button>
-                          );
-                        })}
+                    <div className="space-y-4 rounded-lg border border-slate-800 bg-slate-900/70 p-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p className="text-xs font-semibold uppercase tracking-wider text-indigo-300">
+                          {t.quizTitle}
+                        </p>
+                        <span className="text-xs font-medium text-slate-300">
+                          {extra.scoreStatus(
+                            correctCount,
+                            totalQuestions,
+                            passedThreshold
+                          )}
+                        </span>
                       </div>
+                      <p className="text-xs text-slate-400">
+                        {extra.passCriteriaNote(requiredCorrect, totalQuestions)}
+                      </p>
 
-                      {hasAnswered && (
-                        <div
-                          className={`mt-3 rounded-lg border p-3 text-xs leading-relaxed ${
-                            isCorrect
-                              ? "border-emerald-500/40 bg-emerald-950/30 text-emerald-200"
-                              : "border-amber-500/40 bg-amber-950/30 text-amber-200"
-                          }`}
-                        >
-                          <strong>
-                            {isCorrect
-                              ? t.quizCorrectPrefix
-                              : t.quizIncorrectPrefix}
-                          </strong>{" "}
-                          {mod.quiz.explanation[lang]}
-                        </div>
-                      )}
+                      {mod.quizzes.map((quiz, qIdx) => {
+                        const answerKey = `${moduleKey}-q${qIdx}`;
+                        const chosenOption = selectedAnswers[answerKey];
+                        const hasAnswered = typeof chosenOption === "number";
+                        const isCorrect =
+                          hasAnswered && chosenOption === quiz.correctIndex;
+
+                        return (
+                          <div
+                            key={answerKey}
+                            className="rounded-lg border border-slate-800/90 bg-slate-950/60 p-3.5"
+                          >
+                            <p className="text-xs font-semibold text-indigo-300">
+                              {qIdx + 1}. {quiz.question[lang]}
+                            </p>
+
+                            <div className="mt-2.5 grid gap-2">
+                              {quiz.options[lang].map((opt, optIdx) => {
+                                const isPicked = chosenOption === optIdx;
+                                return (
+                                  <button
+                                    type="button"
+                                    key={opt}
+                                    onClick={() =>
+                                      handleSelectAnswer(
+                                        moduleKey,
+                                        qIdx,
+                                        optIdx,
+                                        mod.quizzes
+                                      )
+                                    }
+                                    className={`rounded-lg border px-3.5 py-2.5 text-left text-xs transition ${
+                                      isPicked
+                                        ? optIdx === quiz.correctIndex
+                                          ? "border-emerald-500 bg-emerald-600/20 text-emerald-100"
+                                          : "border-rose-500 bg-rose-600/20 text-rose-100"
+                                        : "border-slate-800 bg-slate-950/90 text-slate-300 hover:border-slate-700"
+                                    }`}
+                                  >
+                                    {opt}
+                                  </button>
+                                );
+                              })}
+                            </div>
+
+                            {hasAnswered && (
+                              <div
+                                className={`mt-3 rounded-lg border p-3 text-xs leading-relaxed ${
+                                  isCorrect
+                                    ? "border-emerald-500/40 bg-emerald-950/30 text-emerald-200"
+                                    : "border-amber-500/40 bg-amber-950/30 text-amber-200"
+                                }`}
+                              >
+                                <strong>
+                                  {isCorrect
+                                    ? t.quizCorrectPrefix
+                                    : t.quizIncorrectPrefix}
+                                </strong>{" "}
+                                {quiz.explanation[lang]}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
                 )}
