@@ -1,8 +1,11 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
+import AuthSyncBar from "@/components/AuthSyncBar";
+import { getSupabaseClient } from "@/lib/supabase";
+import { CloudProgress, saveCloudProgress } from "@/lib/sync";
 import {
   capstoneTemplates,
   GoalKey,
@@ -28,6 +31,19 @@ function isLevelKey(val: string | null | undefined): val is LevelKey {
 
 function isLangKey(val: string | null | undefined): val is LangKey {
   return val === "uz" || val === "ru" || val === "en";
+}
+
+function readCapstoneMap(): Record<string, unknown> {
+  try {
+    const raw = window.localStorage.getItem(CAPSTONE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object"
+      ? (parsed as Record<string, unknown>)
+      : {};
+  } catch {
+    return {};
+  }
 }
 
 function RoadmapContent() {
@@ -58,12 +74,97 @@ function RoadmapContent() {
 
   const t = uiDictionaries[lang];
 
+  const syncSnapshotToCloud = useCallback(
+    async (overrides?: {
+      goal?: GoalKey;
+      level?: LevelKey;
+      completedModules?: string[];
+      capstoneProjects?: Record<string, unknown>;
+      lang?: LangKey;
+    }) => {
+      const supabase = getSupabaseClient();
+      if (!supabase) return;
+
+      const { data } = await supabase.auth.getUser();
+      const user = data.user;
+      if (!user) return;
+
+      const nextGoal = overrides?.goal ?? goal;
+      const nextLevel = overrides?.level ?? level;
+      const nextCompleted = overrides?.completedModules ?? completedIds;
+      const nextCapstone = overrides?.capstoneProjects ?? readCapstoneMap();
+      const nextLang = overrides?.lang ?? lang;
+
+      await saveCloudProgress(user.id, {
+        assessment: { goal: nextGoal, level: nextLevel },
+        completedModules: nextCompleted,
+        capstoneProjects: nextCapstone,
+        lang: nextLang,
+      });
+    },
+    [goal, level, completedIds, lang]
+  );
+
+  const applyCapstoneForGoal = useCallback(
+    (targetGoal: GoalKey, allProjects: Record<string, unknown>) => {
+      const savedForGoal = allProjects[targetGoal] as
+        | { type?: ProjectType; title?: string; content?: string }
+        | undefined;
+      if (savedForGoal) {
+        setProjectType(
+          savedForGoal.type === "prompt-pack" ? "prompt-pack" : "weekly-plan"
+        );
+        setProjectTitle(savedForGoal.title || "");
+        setProjectContent(savedForGoal.content || "");
+      } else {
+        setProjectType("weekly-plan");
+        setProjectTitle("");
+        setProjectContent("");
+      }
+    },
+    []
+  );
+
+  const handleCloudLoaded = useCallback(
+    (cloud: CloudProgress) => {
+      if (isLangKey(cloud.lang)) {
+        setLang(cloud.lang);
+      }
+      const nextGoal = isGoalKey(cloud.assessment?.goal)
+        ? cloud.assessment.goal
+        : goal;
+      const nextLevel = isLevelKey(cloud.assessment?.level)
+        ? cloud.assessment.level
+        : level;
+
+      if (isGoalKey(cloud.assessment?.goal)) {
+        setGoal(cloud.assessment.goal);
+      }
+      if (isLevelKey(cloud.assessment?.level)) {
+        setLevel(cloud.assessment.level);
+      }
+      setCompletedIds(cloud.completedModules);
+      applyCapstoneForGoal(nextGoal, cloud.capstoneProjects);
+
+      if (
+        (isGoalKey(cloud.assessment?.goal) ||
+          isLevelKey(cloud.assessment?.level)) &&
+        !rawGoal &&
+        !rawLevel
+      ) {
+        router.replace(`/roadmap?goal=${nextGoal}&level=${nextLevel}`);
+      }
+    },
+    [goal, level, rawGoal, rawLevel, router, applyCapstoneForGoal]
+  );
+
   const saveCompletedToStorage = (nextIds: string[]) => {
     try {
       window.localStorage.setItem(COMPLETED_KEY, JSON.stringify(nextIds));
     } catch {
       // xato bo'lsa jim o'tkazib yuboramiz
     }
+    void syncSnapshotToCloud({ completedModules: nextIds });
   };
 
   const handleSelectLang = (nextLang: LangKey) => {
@@ -73,6 +174,7 @@ function RoadmapContent() {
     } catch {
       // xato bo'lsa jim o'tkazib yuboramiz
     }
+    void syncSnapshotToCloud({ lang: nextLang });
   };
 
   useEffect(() => {
@@ -119,36 +221,8 @@ function RoadmapContent() {
   }, [rawGoal, rawLevel]);
 
   useEffect(() => {
-    try {
-      const rawCapstone = window.localStorage.getItem(CAPSTONE_KEY);
-      if (!rawCapstone) {
-        setProjectTitle("");
-        setProjectContent("");
-        return;
-      }
-      const allProjects = JSON.parse(rawCapstone) as Record<
-        string,
-        {
-          type?: ProjectType;
-          title?: string;
-          content?: string;
-        }
-      >;
-      const savedForGoal = allProjects[goal];
-      if (savedForGoal) {
-        setProjectType(
-          savedForGoal.type === "prompt-pack" ? "prompt-pack" : "weekly-plan"
-        );
-        setProjectTitle(savedForGoal.title || "");
-        setProjectContent(savedForGoal.content || "");
-      } else {
-        setProjectTitle("");
-        setProjectContent("");
-      }
-    } catch {
-      // xato bo'lsa jim o'tkazib yuboramiz
-    }
-  }, [goal]);
+    applyCapstoneForGoal(goal, readCapstoneMap());
+  }, [goal, applyCapstoneForGoal]);
 
   const current = roadmaps[goal];
 
@@ -176,6 +250,10 @@ function RoadmapContent() {
     } catch {
       // xato bo'lsa jim o'tkazib yuboramiz
     }
+    void syncSnapshotToCloud({
+      completedModules: [],
+      capstoneProjects: {},
+    });
     router.push("/assessment");
   };
 
@@ -221,22 +299,20 @@ function RoadmapContent() {
 
   const handleSaveProject = (e: React.FormEvent) => {
     e.preventDefault();
+    const existing = readCapstoneMap();
+    existing[goal] = {
+      type: projectType,
+      title: projectTitle.trim(),
+      content: projectContent.trim(),
+    };
     try {
-      const existingRaw = window.localStorage.getItem(CAPSTONE_KEY);
-      const existing = existingRaw
-        ? (JSON.parse(existingRaw) as Record<string, unknown>)
-        : {};
-      existing[goal] = {
-        type: projectType,
-        title: projectTitle.trim(),
-        content: projectContent.trim(),
-      };
       window.localStorage.setItem(CAPSTONE_KEY, JSON.stringify(existing));
-      setProjectSaved(true);
-      setTimeout(() => setProjectSaved(false), 2500);
     } catch {
       // xato bo'lsa jim o'tkazib yuboramiz
     }
+    setProjectSaved(true);
+    setTimeout(() => setProjectSaved(false), 2500);
+    void syncSnapshotToCloud({ capstoneProjects: existing });
   };
 
   const handleCopyProject = async () => {
@@ -290,6 +366,8 @@ function RoadmapContent() {
       </header>
 
       <section className="mx-auto max-w-4xl px-6 py-14">
+        <AuthSyncBar onCloudLoaded={handleCloudLoaded} />
+
         <div className="flex flex-wrap items-center justify-between gap-4">
           <span className="inline-block rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3.5 py-1 text-xs font-medium text-indigo-300">
             {t.badge}
