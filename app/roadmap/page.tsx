@@ -11,10 +11,12 @@ import {
   ProjectType,
   roadmaps,
 } from "@/data/courses";
+import { LangKey, langLabels, uiDictionaries } from "@/data/i18n";
 
 const STORAGE_KEY = "ai_academy_assessment_v1";
 const COMPLETED_KEY = "ai_academy_completed_modules_v1";
 const CAPSTONE_KEY = "ai_academy_capstone_v1";
+const LANG_KEY = "ai_academy_lang_v1";
 
 function isGoalKey(val: string | null | undefined): val is GoalKey {
   return val === "ai-basics" || val === "python-ai" || val === "automation";
@@ -24,12 +26,17 @@ function isLevelKey(val: string | null | undefined): val is LevelKey {
   return val === "beginner" || val === "basics" || val === "builder";
 }
 
+function isLangKey(val: string | null | undefined): val is LangKey {
+  return val === "uz" || val === "ru" || val === "en";
+}
+
 function RoadmapContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const rawGoal = searchParams.get("goal");
   const rawLevel = searchParams.get("level");
 
+  const [lang, setLang] = useState<LangKey>("uz");
   const [goal, setGoal] = useState<GoalKey>(
     isGoalKey(rawGoal) ? rawGoal : "ai-basics"
   );
@@ -49,9 +56,20 @@ function RoadmapContent() {
   const [projectSaved, setProjectSaved] = useState(false);
   const [projectCopied, setProjectCopied] = useState(false);
 
+  const t = uiDictionaries[lang];
+
   const saveCompletedToStorage = (nextIds: string[]) => {
     try {
       window.localStorage.setItem(COMPLETED_KEY, JSON.stringify(nextIds));
+    } catch {
+      // xato bo'lsa jim o'tkazib yuboramiz
+    }
+  };
+
+  const handleSelectLang = (nextLang: LangKey) => {
+    setLang(nextLang);
+    try {
+      window.localStorage.setItem(LANG_KEY, nextLang);
     } catch {
       // xato bo'lsa jim o'tkazib yuboramiz
     }
@@ -62,6 +80,11 @@ function RoadmapContent() {
     let savedLevel: LevelKey | null = null;
 
     try {
+      const savedLang = window.localStorage.getItem(LANG_KEY);
+      if (isLangKey(savedLang)) {
+        setLang(savedLang);
+      }
+
       const saved = window.localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved) as { goal?: string; level?: string };
@@ -189,8 +212,8 @@ function RoadmapContent() {
   const handleLoadTemplate = () => {
     setProjectTitle(
       projectType === "weekly-plan"
-        ? `${current.title} — Mening 1 haftalik rejam`
-        : `${current.title} — Shaxsiy promptlar to‘plamim`
+        ? `${current.title} — ${t.weeklyPlanTab}`
+        : `${current.title} — ${t.promptPackTab}`
     );
     setProjectContent(capstoneTemplates[goal][projectType]);
     setProjectSaved(false);
@@ -233,346 +256,363 @@ function RoadmapContent() {
   ).length;
 
   return (
-    <section className="mx-auto max-w-4xl px-6 py-14">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <span className="inline-block rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3.5 py-1 text-xs font-medium text-indigo-300">
-          O‘quv yo‘l xaritasi (MVP)
-        </span>
-        <div className="flex flex-wrap items-center gap-4 text-sm">
-          <Link
-            href="/assessment"
-            className="text-indigo-300 transition hover:text-indigo-200"
-          >
-            ← Darajani qayta aniqlash
+    <main className="min-h-screen bg-slate-950 text-white">
+      <header className="border-b border-slate-800 px-6 py-4">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3">
+          <Link href="/" className="text-xl font-bold tracking-tight">
+            AI <span className="text-indigo-400">Academy</span>
           </Link>
-          <button
-            type="button"
-            onClick={handleResetProgress}
-            className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-1 text-xs font-semibold text-rose-200 transition hover:bg-rose-500/20"
-          >
-            Natijani tozalash va qayta boshlash
-          </button>
-        </div>
-      </div>
-
-      <h1 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">
-        {current.title}
-      </h1>
-      <p className="mt-3 leading-relaxed text-slate-400">{current.subtitle}</p>
-
-      <div className="mt-5 flex flex-wrap items-center gap-3">
-        <div className="inline-block rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-2.5 text-xs text-slate-300">
-          Tanlangan daraja:{" "}
-          <span className="font-semibold text-white">{levelLabels[level]}</span>
-        </div>
-        <div className="inline-block rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-4 py-2.5 text-xs font-semibold text-indigo-200">
-          Bajarildi: {currentCompletedCount} / {current.modules.length} modul
-        </div>
-      </div>
-
-      <div className="mt-8 grid gap-4">
-        {current.modules.map((mod, idx) => {
-          const moduleKey = `${goal}-${idx}`;
-          const isDone = completedIds.includes(moduleKey);
-          const isExerciseOpen = openExerciseIdx === idx;
-          const chosenOption = selectedAnswers[moduleKey];
-          const hasAnswered = typeof chosenOption === "number";
-          const isCorrect =
-            hasAnswered && chosenOption === mod.quiz.correctIndex;
-
-          return (
-            <div
-              key={mod.step}
-              className={`rounded-2xl border p-6 transition ${
-                isDone
-                  ? "border-emerald-500/40 bg-emerald-950/20"
-                  : "border-slate-800 bg-slate-900/60 hover:border-slate-700"
-              }`}
-            >
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <span
-                  className={`text-xs font-semibold uppercase tracking-wider ${
-                    isDone ? "text-emerald-400" : "text-indigo-400"
+          <div className="flex flex-wrap items-center gap-4 text-sm">
+            <Link href="/assessment" className="text-slate-300 hover:text-white">
+              {t.assessmentLink}
+            </Link>
+            <Link href="/" className="text-slate-300 hover:text-white">
+              {t.homeLink}
+            </Link>
+            <div className="flex items-center rounded-lg border border-slate-800 bg-slate-900 p-0.5">
+              {(["uz", "ru", "en"] as LangKey[]).map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  onClick={() => handleSelectLang(item)}
+                  className={`rounded-md px-2.5 py-1 text-xs font-semibold transition ${
+                    lang === item
+                      ? "bg-indigo-600 text-white"
+                      : "text-slate-300 hover:text-white"
                   }`}
                 >
-                  {mod.step} {isDone ? "• Bajarilgan" : ""}
-                </span>
-
-                <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setOpenExerciseIdx(isExerciseOpen ? null : idx)
-                    }
-                    className="rounded-lg border border-indigo-500/40 bg-indigo-500/10 px-3 py-1.5 text-xs font-semibold text-indigo-200 transition hover:bg-indigo-500/20"
-                  >
-                    {isExerciseOpen
-                      ? "Mashq va testni yopish"
-                      : "Dars, mashq va tekshiruv"}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => toggleModule(moduleKey)}
-                    className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
-                      isDone
-                        ? "bg-emerald-600 text-white hover:bg-emerald-500"
-                        : "border border-slate-700 bg-slate-800/80 text-slate-200 hover:border-indigo-500 hover:text-white"
-                    }`}
-                  >
-                    {isDone ? "✓ Bajarildi" : "Bajarildi deb belgilash"}
-                  </button>
-                </div>
-              </div>
-
-              <h2 className="mt-2 text-xl font-bold text-white">{mod.name}</h2>
-              <p className="mt-2 rounded-lg border border-slate-800/80 bg-slate-950/50 px-3.5 py-2 text-xs leading-relaxed text-indigo-200 sm:text-sm">
-                <strong>Modul maqsadi:</strong> {mod.objective}
-              </p>
-              <p className="mt-2.5 text-sm leading-relaxed text-slate-300">
-                <strong>Dars (tushuntirish):</strong> {mod.lesson}
-              </p>
-              <p className="mt-2 text-sm leading-relaxed text-slate-300">
-                <strong>Sodda misol:</strong> {mod.example}
-              </p>
-              <p className="mt-2 text-sm leading-relaxed text-slate-300">
-                <strong>Amaliy mashq:</strong> {mod.practiceExercise}
-              </p>
-              <p className="mt-2 text-sm leading-relaxed text-slate-300">
-                <strong>Bajariladigan vazifa:</strong> {mod.task}
-              </p>
-
-              {isExerciseOpen && (
-                <div className="mt-4 space-y-4 rounded-xl border border-slate-800 bg-slate-950/80 p-4 text-sm">
-                  <p className="text-slate-300">
-                    <strong className="text-indigo-300">
-                      Amaliy mashq ko‘rsatmasi:
-                    </strong>{" "}
-                    {mod.exerciseTip}
-                  </p>
-
-                  <div className="rounded-lg border border-slate-800 bg-slate-900/90 p-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-slate-400">
-                        Sinash uchun tayyor prompt:
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => handleCopyPrompt(mod.samplePrompt, idx)}
-                        className="rounded bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-200 hover:bg-slate-700"
-                      >
-                        {copiedIdx === idx ? "Nusxalandi!" : "Nusxalash"}
-                      </button>
-                    </div>
-                    <p className="mt-2 font-mono text-xs leading-relaxed text-indigo-100">
-                      {mod.samplePrompt}
-                    </p>
-                  </div>
-
-                  <div className="rounded-lg border border-slate-800 bg-slate-900/70 p-4">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-indigo-300">
-                      Bilimni tekshiradigan savol
-                    </p>
-                    <p className="mt-1.5 font-medium text-white">
-                      {mod.quiz.question}
-                    </p>
-
-                    <div className="mt-3 grid gap-2">
-                      {mod.quiz.options.map((opt, optIdx) => {
-                        const isPicked = chosenOption === optIdx;
-                        return (
-                          <button
-                            type="button"
-                            key={opt}
-                            onClick={() =>
-                              handleSelectAnswer(
-                                moduleKey,
-                                optIdx,
-                                mod.quiz.correctIndex
-                              )
-                            }
-                            className={`rounded-lg border px-3.5 py-2.5 text-left text-xs transition ${
-                              isPicked
-                                ? optIdx === mod.quiz.correctIndex
-                                  ? "border-emerald-500 bg-emerald-600/20 text-emerald-100"
-                                  : "border-rose-500 bg-rose-600/20 text-rose-100"
-                                : "border-slate-800 bg-slate-950/70 text-slate-300 hover:border-slate-700"
-                            }`}
-                          >
-                            {opt}
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    {hasAnswered && (
-                      <div
-                        className={`mt-3 rounded-lg border p-3 text-xs leading-relaxed ${
-                          isCorrect
-                            ? "border-emerald-500/40 bg-emerald-950/30 text-emerald-200"
-                            : "border-amber-500/40 bg-amber-950/30 text-amber-200"
-                        }`}
-                      >
-                        <strong>
-                          {isCorrect
-                            ? "Natija: To‘g‘ri! Modul bajarilgan sifatida saqlandi."
-                            : "Natija: Qayta urinib ko‘ring."}
-                        </strong>{" "}
-                        {mod.quiz.explanation}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )}
+                  {langLabels[item]}
+                </button>
+              ))}
             </div>
-          );
-        })}
-      </div>
-
-      <div className="mt-10 rounded-2xl border border-indigo-500/35 bg-slate-900/75 p-6 sm:p-8">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <span className="rounded-md bg-indigo-500/15 px-2.5 py-1 text-xs font-semibold text-indigo-300">
-              Yakuniy amaliy loyiha (sayt ichida)
-            </span>
-            <h2 className="mt-2 text-2xl font-bold text-white">
-              O‘zingiz uchun haftalik reja yoki promptlar to‘plamini yarating
-            </h2>
           </div>
+        </div>
+      </header>
 
-          <button
-            type="button"
-            onClick={handleLoadTemplate}
-            className="rounded-xl border border-indigo-400/40 bg-indigo-500/15 px-4 py-2 text-xs font-semibold text-indigo-200 transition hover:bg-indigo-500/25"
-          >
-            Tayyor shablonni yuklash
-          </button>
+      <section className="mx-auto max-w-4xl px-6 py-14">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <span className="inline-block rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3.5 py-1 text-xs font-medium text-indigo-300">
+            {t.badge}
+          </span>
+          <div className="flex flex-wrap items-center gap-4 text-sm">
+            <Link
+              href="/assessment"
+              className="text-indigo-300 transition hover:text-indigo-200"
+            >
+              {t.reassessLink}
+            </Link>
+            <button
+              type="button"
+              onClick={handleResetProgress}
+              className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-1 text-xs font-semibold text-rose-200 transition hover:bg-rose-500/20"
+            >
+              {t.resetButton}
+            </button>
+          </div>
         </div>
 
-        <p className="mt-2 text-sm leading-relaxed text-slate-300">
-          Modullarda o‘rganganlaringizni mustahkamlash uchun o‘zingizga mos
-          haftalik o‘quv/ish rejasini yoki qayta ishlatiladigan promptlar
-          to‘plamini yozing. Natija brauzeringizda saqlanadi.
-        </p>
+        <h1 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">
+          {current.title}
+        </h1>
+        <p className="mt-3 leading-relaxed text-slate-400">{current.subtitle}</p>
 
-        <form onSubmit={handleSaveProject} className="mt-5 space-y-4">
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                setProjectType("weekly-plan");
-                setProjectSaved(false);
-              }}
-              className={`rounded-xl border px-4 py-2 text-xs font-semibold transition ${
-                projectType === "weekly-plan"
-                  ? "border-indigo-500 bg-indigo-600/25 text-white"
-                  : "border-slate-800 bg-slate-950/60 text-slate-300 hover:border-slate-700"
-              }`}
-            >
-              1. Haftalik AI reja
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setProjectType("prompt-pack");
-                setProjectSaved(false);
-              }}
-              className={`rounded-xl border px-4 py-2 text-xs font-semibold transition ${
-                projectType === "prompt-pack"
-                  ? "border-indigo-500 bg-indigo-600/25 text-white"
-                  : "border-slate-800 bg-slate-950/60 text-slate-300 hover:border-slate-700"
-              }`}
-            >
-              2. Shaxsiy promptlar to‘plami
-            </button>
+        <div className="mt-5 flex flex-wrap items-center gap-3">
+          <div className="inline-block rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-2.5 text-xs text-slate-300">
+            {t.levelPrefix}{" "}
+            <span className="font-semibold text-white">
+              {levelLabels[level]}
+            </span>
           </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-slate-300">
-              Loyiha nomi
-            </label>
-            <input
-              type="text"
-              value={projectTitle}
-              onChange={(e) => {
-                setProjectTitle(e.target.value);
-                setProjectSaved(false);
-              }}
-              placeholder="Masalan: Mening haftalik AI o‘quv va ish rejam"
-              className="mt-1.5 w-full rounded-xl border border-slate-800 bg-slate-950/80 px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
-            />
+          <div className="inline-block rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-4 py-2.5 text-xs font-semibold text-indigo-200">
+            {t.completedPrefix} {currentCompletedCount} / {current.modules.length}{" "}
+            {t.modulesUnit}
           </div>
+        </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-slate-300">
-              Reja yoki promptlar matni
-            </label>
-            <textarea
-              rows={6}
-              value={projectContent}
-              onChange={(e) => {
-                setProjectContent(e.target.value);
-                setProjectSaved(false);
-              }}
-              placeholder="Bu yerga haftalik rejangizni yoki 3–5 ta shaxsiy prompt shabloningizni yozing (yoki yuqoridan «Tayyor shablonni yuklash» tugmasini bosing)..."
-              className="mt-1.5 w-full rounded-xl border border-slate-800 bg-slate-950/80 px-4 py-3 text-sm leading-relaxed text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
-            />
-          </div>
+        <div className="mt-8 grid gap-4">
+          {current.modules.map((mod, idx) => {
+            const moduleKey = `${goal}-${idx}`;
+            const isDone = completedIds.includes(moduleKey);
+            const isExerciseOpen = openExerciseIdx === idx;
+            const chosenOption = selectedAnswers[moduleKey];
+            const hasAnswered = typeof chosenOption === "number";
+            const isCorrect =
+              hasAnswered && chosenOption === mod.quiz.correctIndex;
 
-          <div className="flex flex-wrap items-center gap-3">
-            <button
-              type="submit"
-              className="rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-indigo-500"
-            >
-              Loyihani brauzerda saqlash
-            </button>
-            <button
-              type="button"
-              onClick={handleCopyProject}
-              className="rounded-xl border border-slate-700 bg-slate-800/80 px-4 py-2.5 text-xs font-semibold text-slate-200 transition hover:border-slate-600 hover:text-white"
-            >
-              {projectCopied ? "Nusxalandi!" : "Loyihani nusxalash"}
-            </button>
-            {projectSaved && (
-              <span className="text-xs font-semibold text-emerald-300">
-                ✓ Loyiha saqlandi!
+            return (
+              <div
+                key={mod.step}
+                className={`rounded-2xl border p-6 transition ${
+                  isDone
+                    ? "border-emerald-500/40 bg-emerald-950/20"
+                    : "border-slate-800 bg-slate-900/60 hover:border-slate-700"
+                }`}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <span
+                    className={`text-xs font-semibold uppercase tracking-wider ${
+                      isDone ? "text-emerald-400" : "text-indigo-400"
+                    }`}
+                  >
+                    {mod.step} {isDone ? t.completedBadge : ""}
+                  </span>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setOpenExerciseIdx(isExerciseOpen ? null : idx)
+                      }
+                      className="rounded-lg border border-indigo-500/40 bg-indigo-500/10 px-3 py-1.5 text-xs font-semibold text-indigo-200 transition hover:bg-indigo-500/20"
+                    >
+                      {isExerciseOpen
+                        ? t.closeDetailsButton
+                        : t.openDetailsButton}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => toggleModule(moduleKey)}
+                      className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
+                        isDone
+                          ? "bg-emerald-600 text-white hover:bg-emerald-500"
+                          : "border border-slate-700 bg-slate-800/80 text-slate-200 hover:border-indigo-500 hover:text-white"
+                      }`}
+                    >
+                      {isDone ? t.markedCompletedButton : t.markCompletedButton}
+                    </button>
+                  </div>
+                </div>
+
+                <h2 className="mt-2 text-xl font-bold text-white">{mod.name}</h2>
+                <p className="mt-2 rounded-lg border border-slate-800/80 bg-slate-950/50 px-3.5 py-2 text-xs leading-relaxed text-indigo-200 sm:text-sm">
+                  <strong>{t.objectiveLabel}</strong> {mod.objective}
+                </p>
+                <p className="mt-2.5 text-sm leading-relaxed text-slate-300">
+                  <strong>{t.lessonLabel}</strong> {mod.lesson}
+                </p>
+                <p className="mt-2 text-sm leading-relaxed text-slate-300">
+                  <strong>{t.exampleLabel}</strong> {mod.example}
+                </p>
+                <p className="mt-2 text-sm leading-relaxed text-slate-300">
+                  <strong>{t.practiceLabel}</strong> {mod.practiceExercise}
+                </p>
+                <p className="mt-2 text-sm leading-relaxed text-slate-300">
+                  <strong>{t.taskLabel}</strong> {mod.task}
+                </p>
+
+                {isExerciseOpen && (
+                  <div className="mt-4 space-y-4 rounded-xl border border-slate-800 bg-slate-950/80 p-4 text-sm">
+                    <p className="text-slate-300">
+                      <strong className="text-indigo-300">
+                        {t.exerciseTipLabel}
+                      </strong>{" "}
+                      {mod.exerciseTip}
+                    </p>
+
+                    <div className="rounded-lg border border-slate-800 bg-slate-900/90 p-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-semibold text-slate-400">
+                          {t.samplePromptLabel}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleCopyPrompt(mod.samplePrompt, idx)}
+                          className="rounded bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-200 hover:bg-slate-700"
+                        >
+                          {copiedIdx === idx ? t.copiedButton : t.copyButton}
+                        </button>
+                      </div>
+                      <p className="mt-2 font-mono text-xs leading-relaxed text-indigo-100">
+                        {mod.samplePrompt}
+                      </p>
+                    </div>
+
+                    <div className="rounded-lg border border-slate-800 bg-slate-900/70 p-4">
+                      <p className="text-xs font-semibold uppercase tracking-wider text-indigo-300">
+                        {t.quizTitle}
+                      </p>
+                      <p className="mt-1.5 font-medium text-white">
+                        {mod.quiz.question}
+                      </p>
+
+                      <div className="mt-3 grid gap-2">
+                        {mod.quiz.options.map((opt, optIdx) => {
+                          const isPicked = chosenOption === optIdx;
+                          return (
+                            <button
+                              type="button"
+                              key={opt}
+                              onClick={() =>
+                                handleSelectAnswer(
+                                  moduleKey,
+                                  optIdx,
+                                  mod.quiz.correctIndex
+                                )
+                              }
+                              className={`rounded-lg border px-3.5 py-2.5 text-left text-xs transition ${
+                                isPicked
+                                  ? optIdx === mod.quiz.correctIndex
+                                    ? "border-emerald-500 bg-emerald-600/20 text-emerald-100"
+                                    : "border-rose-500 bg-rose-600/20 text-rose-100"
+                                  : "border-slate-800 bg-slate-950/70 text-slate-300 hover:border-slate-700"
+                              }`}
+                            >
+                              {opt}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {hasAnswered && (
+                        <div
+                          className={`mt-3 rounded-lg border p-3 text-xs leading-relaxed ${
+                            isCorrect
+                              ? "border-emerald-500/40 bg-emerald-950/30 text-emerald-200"
+                              : "border-amber-500/40 bg-amber-950/30 text-amber-200"
+                          }`}
+                        >
+                          <strong>
+                            {isCorrect
+                              ? t.quizCorrectPrefix
+                              : t.quizIncorrectPrefix}
+                          </strong>{" "}
+                          {mod.quiz.explanation}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="mt-10 rounded-2xl border border-indigo-500/35 bg-slate-900/75 p-6 sm:p-8">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span className="rounded-md bg-indigo-500/15 px-2.5 py-1 text-xs font-semibold text-indigo-300">
+                {t.capstoneBadge}
               </span>
-            )}
+              <h2 className="mt-2 text-2xl font-bold text-white">
+                {t.capstoneTitle}
+              </h2>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleLoadTemplate}
+              className="rounded-xl border border-indigo-400/40 bg-indigo-500/15 px-4 py-2 text-xs font-semibold text-indigo-200 transition hover:bg-indigo-500/25"
+            >
+              {t.loadTemplateButton}
+            </button>
           </div>
-        </form>
-      </div>
-    </section>
+
+          <p className="mt-2 text-sm leading-relaxed text-slate-300">
+            {t.capstoneSubtitle}
+          </p>
+
+          <form onSubmit={handleSaveProject} className="mt-5 space-y-4">
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setProjectType("weekly-plan");
+                  setProjectSaved(false);
+                }}
+                className={`rounded-xl border px-4 py-2 text-xs font-semibold transition ${
+                  projectType === "weekly-plan"
+                    ? "border-indigo-500 bg-indigo-600/25 text-white"
+                    : "border-slate-800 bg-slate-950/60 text-slate-300 hover:border-slate-700"
+                }`}
+              >
+                {t.weeklyPlanTab}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setProjectType("prompt-pack");
+                  setProjectSaved(false);
+                }}
+                className={`rounded-xl border px-4 py-2 text-xs font-semibold transition ${
+                  projectType === "prompt-pack"
+                    ? "border-indigo-500 bg-indigo-600/25 text-white"
+                    : "border-slate-800 bg-slate-950/60 text-slate-300 hover:border-slate-700"
+                }`}
+              >
+                {t.promptPackTab}
+              </button>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-300">
+                {t.projectTitleLabel}
+              </label>
+              <input
+                type="text"
+                value={projectTitle}
+                onChange={(e) => {
+                  setProjectTitle(e.target.value);
+                  setProjectSaved(false);
+                }}
+                placeholder={t.projectTitlePlaceholder}
+                className="mt-1.5 w-full rounded-xl border border-slate-800 bg-slate-950/80 px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-300">
+                {t.projectContentLabel}
+              </label>
+              <textarea
+                rows={6}
+                value={projectContent}
+                onChange={(e) => {
+                  setProjectContent(e.target.value);
+                  setProjectSaved(false);
+                }}
+                placeholder={t.projectContentPlaceholder}
+                className="mt-1.5 w-full rounded-xl border border-slate-800 bg-slate-950/80 px-4 py-3 text-sm leading-relaxed text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="submit"
+                className="rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-indigo-500"
+              >
+                {t.saveProjectButton}
+              </button>
+              <button
+                type="button"
+                onClick={handleCopyProject}
+                className="rounded-xl border border-slate-700 bg-slate-800/80 px-4 py-2.5 text-xs font-semibold text-slate-200 transition hover:border-slate-600 hover:text-white"
+              >
+                {projectCopied ? t.copiedButton : t.copyProjectButton}
+              </button>
+              {projectSaved && (
+                <span className="text-xs font-semibold text-emerald-300">
+                  {t.projectSavedText}
+                </span>
+              )}
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
   );
 }
 
 export default function RoadmapPage() {
   return (
-    <main className="min-h-screen bg-slate-950 text-white">
-      <header className="border-b border-slate-800 px-6 py-4">
-        <div className="mx-auto flex max-w-5xl items-center justify-between">
-          <Link href="/" className="text-xl font-bold tracking-tight">
-            AI <span className="text-indigo-400">Academy</span>
-          </Link>
-          <div className="flex items-center gap-4 text-sm">
-            <Link href="/assessment" className="text-slate-300 hover:text-white">
-              Assessment
-            </Link>
-            <Link href="/" className="text-slate-300 hover:text-white">
-              Bosh sahifa
-            </Link>
-          </div>
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-slate-950 px-6 py-14 text-slate-400">
+          ...
         </div>
-      </header>
-
-      <Suspense
-        fallback={
-          <div className="mx-auto max-w-4xl px-6 py-14 text-slate-400">
-            Yo‘l xaritasi yuklanmoqda...
-          </div>
-        }
-      >
-        <RoadmapContent />
-      </Suspense>
-    </main>
+      }
+    >
+      <RoadmapContent />
+    </Suspense>
   );
 }
