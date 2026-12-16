@@ -212,10 +212,10 @@ function RoadmapContent() {
   const handleLoadTemplate = () => {
     setProjectTitle(
       projectType === "weekly-plan"
-        ? `${current.title} — ${t.weeklyPlanTab}`
-        : `${current.title} — ${t.promptPackTab}`
+        ? `${current.title[lang]} — ${t.weeklyPlanTab}`
+        : `${current.title[lang]} — ${t.promptPackTab}`
     );
-    setProjectContent(capstoneTemplates[goal][projectType]);
+    setProjectContent(capstoneTemplates[goal][projectType][lang]);
     setProjectSaved(false);
   };
 
@@ -312,15 +312,17 @@ function RoadmapContent() {
         </div>
 
         <h1 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">
-          {current.title}
+          {current.title[lang]}
         </h1>
-        <p className="mt-3 leading-relaxed text-slate-400">{current.subtitle}</p>
+        <p className="mt-3 leading-relaxed text-slate-400">
+          {current.subtitle[lang]}
+        </p>
 
         <div className="mt-5 flex flex-wrap items-center gap-3">
           <div className="inline-block rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-2.5 text-xs text-slate-300">
             {t.levelPrefix}{" "}
             <span className="font-semibold text-white">
-              {levelLabels[level]}
+              {levelLabels[level][lang]}
             </span>
           </div>
           <div className="inline-block rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-4 py-2.5 text-xs font-semibold text-indigo-200">
@@ -341,7 +343,7 @@ function RoadmapContent() {
 
             return (
               <div
-                key={mod.step}
+                key={`${goal}-${mod.stepNumber}`}
                 className={`rounded-2xl border p-6 transition ${
                   isDone
                     ? "border-emerald-500/40 bg-emerald-950/20"
@@ -354,7 +356,8 @@ function RoadmapContent() {
                       isDone ? "text-emerald-400" : "text-indigo-400"
                     }`}
                   >
-                    {mod.step} {isDone ? t.completedBadge : ""}
+                    {mod.stepNumber}-{t.modulePrefix}{" "}
+                    {isDone ? t.completedBadge : ""}
                   </span>
 
                   <div className="flex flex-wrap items-center gap-2">
@@ -384,21 +387,23 @@ function RoadmapContent() {
                   </div>
                 </div>
 
-                <h2 className="mt-2 text-xl font-bold text-white">{mod.name}</h2>
+                <h2 className="mt-2 text-xl font-bold text-white">
+                  {mod.name[lang]}
+                </h2>
                 <p className="mt-2 rounded-lg border border-slate-800/80 bg-slate-950/50 px-3.5 py-2 text-xs leading-relaxed text-indigo-200 sm:text-sm">
-                  <strong>{t.objectiveLabel}</strong> {mod.objective}
+                  <strong>{t.objectiveLabel}</strong> {mod.objective[lang]}
                 </p>
                 <p className="mt-2.5 text-sm leading-relaxed text-slate-300">
-                  <strong>{t.lessonLabel}</strong> {mod.lesson}
+                  <strong>{t.lessonLabel}</strong> {mod.lesson[lang]}
                 </p>
                 <p className="mt-2 text-sm leading-relaxed text-slate-300">
-                  <strong>{t.exampleLabel}</strong> {mod.example}
+                  <strong>{t.exampleLabel}</strong> {mod.example[lang]}
                 </p>
                 <p className="mt-2 text-sm leading-relaxed text-slate-300">
-                  <strong>{t.practiceLabel}</strong> {mod.practiceExercise}
+                  <strong>{t.practiceLabel}</strong> {mod.practiceExercise[lang]}
                 </p>
                 <p className="mt-2 text-sm leading-relaxed text-slate-300">
-                  <strong>{t.taskLabel}</strong> {mod.task}
+                  <strong>{t.taskLabel}</strong> {mod.task[lang]}
                 </p>
 
                 {isExerciseOpen && (
@@ -407,7 +412,7 @@ function RoadmapContent() {
                       <strong className="text-indigo-300">
                         {t.exerciseTipLabel}
                       </strong>{" "}
-                      {mod.exerciseTip}
+                      {mod.exerciseTip[lang]}
                     </p>
 
                     <div className="rounded-lg border border-slate-800 bg-slate-900/90 p-3">
@@ -417,14 +422,16 @@ function RoadmapContent() {
                         </span>
                         <button
                           type="button"
-                          onClick={() => handleCopyPrompt(mod.samplePrompt, idx)}
+                          onClick={() =>
+                            handleCopyPrompt(mod.samplePrompt[lang], idx)
+                          }
                           className="rounded bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-200 hover:bg-slate-700"
                         >
                           {copiedIdx === idx ? t.copiedButton : t.copyButton}
                         </button>
                       </div>
                       <p className="mt-2 font-mono text-xs leading-relaxed text-indigo-100">
-                        {mod.samplePrompt}
+                        {mod.samplePrompt[lang]}
                       </p>
                     </div>
 
@@ -433,11 +440,11 @@ function RoadmapContent() {
                         {t.quizTitle}
                       </p>
                       <p className="mt-1.5 font-medium text-white">
-                        {mod.quiz.question}
+                        {mod.quiz.question[lang]}
                       </p>
 
                       <div className="mt-3 grid gap-2">
-                        {mod.quiz.options.map((opt, optIdx) => {
+                        {mod.quiz.options[lang].map((opt, optIdx) => {
                           const isPicked = chosenOption === optIdx;
                           return (
                             <button
@@ -477,7 +484,7 @@ function RoadmapContent() {
                               ? t.quizCorrectPrefix
                               : t.quizIncorrectPrefix}
                           </strong>{" "}
-                          {mod.quiz.explanation}
+                          {mod.quiz.explanation[lang]}
                         </div>
                       )}
                     </div>

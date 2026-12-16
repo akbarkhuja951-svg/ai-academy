@@ -15,6 +15,7 @@ export type UiDictionary = {
   levelPrefix: string;
   completedPrefix: string;
   modulesUnit: string;
+  modulePrefix: string;
   completedBadge: string;
   openDetailsButton: string;
   closeDetailsButton: string;
@@ -58,6 +59,7 @@ export const uiDictionaries: Record<LangKey, UiDictionary> = {
     levelPrefix: "Tanlangan daraja:",
     completedPrefix: "Bajarildi:",
     modulesUnit: "modul",
+    modulePrefix: "modul",
     completedBadge: "• Bajarilgan",
     openDetailsButton: "Dars, mashq va tekshiruv",
     closeDetailsButton: "Mashq va testni yopish",
@@ -102,6 +104,7 @@ export const uiDictionaries: Record<LangKey, UiDictionary> = {
     levelPrefix: "Выбранный уровень:",
     completedPrefix: "Выполнено:",
     modulesUnit: "модулей",
+    modulePrefix: "модуль",
     completedBadge: "• Выполнено",
     openDetailsButton: "Урок, практика и проверка",
     closeDetailsButton: "Скрыть практику и тест",
@@ -145,6 +148,7 @@ export const uiDictionaries: Record<LangKey, UiDictionary> = {
     levelPrefix: "Selected level:",
     completedPrefix: "Completed:",
     modulesUnit: "modules",
+    modulePrefix: "module",
     completedBadge: "• Completed",
     openDetailsButton: "Lesson, practice & check",
     closeDetailsButton: "Hide practice & quiz",
