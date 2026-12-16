@@ -6,6 +6,7 @@ import Link from "next/link";
 
 type GoalKey = "ai-basics" | "python-ai" | "automation";
 type LevelKey = "beginner" | "basics" | "builder";
+type ProjectType = "weekly-plan" | "prompt-pack";
 
 type QuizItem = {
   question: string;
@@ -29,11 +30,33 @@ type ModuleItem = {
 
 const STORAGE_KEY = "ai_academy_assessment_v1";
 const COMPLETED_KEY = "ai_academy_completed_modules_v1";
+const CAPSTONE_KEY = "ai_academy_capstone_v1";
 
 const levelLabels: Record<LevelKey, string> = {
   beginner: "Noldan boshlayman (tajribam yo‘q)",
   basics: "Boshlang‘ich tushuncham bor",
   builder: "Ozroq kod / vositalar bilan ishlaganman",
+};
+
+const capstoneTemplates: Record<GoalKey, Record<ProjectType, string>> = {
+  "ai-basics": {
+    "weekly-plan":
+      "1-kun (Dushanba): AI kuchli tomonlari va cheklovlarini 3 ta misolda tekshirish.\n2-kun (Chorshanba): Kundalik vazifalar uchun rol + kontekst + format asosida 3 ta prompt yozish.\n3-kun (Juma): Katta matnni 5 ta asosiy fikrga ajratib, 3 qadamli reja tuzish.\n4-kun (Yakshanba): Haftalik rejalashtirish shablonini real vazifalarda sinash.",
+    "prompt-pack":
+      "1. Reja tuzuvchi prompt: «Sen o‘quv metodistisan. Menga 7 kunlik, kuniga 45 daqiqalik o‘quv jadvalini jadval ko‘rinishida tuzib ber.»\n2. Matn xulosalovchi prompt: «Quyidagi matndan 5 ta eng muhim fikrni ajrat va bugun bajariladigan 3 ta aniq qadam yoz.»\n3. Vazifa tartiblovchi prompt: «Quyidagi vazifalarimni Muhim / O‘rtacha / Keyinroq guruhlariga ajratib, 1-navbatdagi ishni ko‘rsat.»",
+  },
+  "python-ai": {
+    "weekly-plan":
+      "1-kun (Dushanba): `greet_learner(name, level)` funksiyasini yozib, 3 xil qiymat bilan terminalda tekshirish.\n2-kun (Chorshanba): `tasks.json` faylini UTF-8 formatda o‘qish va yangi element qo‘shib saqlash.\n3-kun (Juma): `.env` dan API kalit o‘qish va bo‘sh kirishni tekshiradigan skript skeletini yig‘ish.\n4-kun (Yakshanba): Matn kiritilganda 3 bandli xulosa chiqaruvchi mini-skriptni yakunlash.",
+    "prompt-pack":
+      "1. Funksiya yozish prompti: «Python’da ism va darajani qabul qilib, mos salomlashuv qaytaradigan sodda funksiya yoz va har qatorini izohla.»\n2. JSON skript prompti: «Python’da UTF-8 kodlash bilan JSON faylni o‘qib, yangi yozuv qo‘shadigan qisqa namuna kod ber.»\n3. Kod tekshirish prompti: «Quyidagi Python kodimda bo‘sh kirish yoki fayl topilmaganda xato chiqmasligi uchun qanday tekshiruv qo‘shay?»",
+  },
+  automation: {
+    "weekly-plan":
+      "1-kun (Dushanba): Kundalik 1 ta jarayon uchun Trigger -> Kirish -> AI -> Natija sxemasini yozish.\n2-kun (Chorshanba): 5 ta namuna xabarni O‘tkazish va Filtrlash guruhlariga ajratish.\n3-kun (Juma): Murojaatlarni Savol / Muammo / Taklifga ajratuvchi qat’iy formatli prompt tuzish.\n4-kun (Yakshanba): Ssenariyni oddiy, uzun va bo‘sh kirish bilan 3 ta test holatida sinash.",
+    "prompt-pack":
+      "1. Sxema tuzish prompti: «Yangi murojaat kelganda uni qabul qilib, qisqa xulosa chiqaradigan 4 bosqichli avtomatlashtirish sxemasini yoz.»\n2. Filtrlash qoidasi prompti: «Kiruvchi xabarlardan bo‘sh yoki keraksiz matnlarni ajratib olish uchun 3 ta oddiy filtr qoidasi tuz.»\n3. Tasniflash prompti: «Murojaatni Savol, Muammo yoki Taklif turiga ajratib, bir xil qolipda qisqa javob qoralamasi ber.»",
+  },
 };
 
 const roadmaps: Record<
@@ -439,6 +462,12 @@ function RoadmapContent() {
     {}
   );
 
+  const [projectType, setProjectType] = useState<ProjectType>("weekly-plan");
+  const [projectTitle, setProjectTitle] = useState("");
+  const [projectContent, setProjectContent] = useState("");
+  const [projectSaved, setProjectSaved] = useState(false);
+  const [projectCopied, setProjectCopied] = useState(false);
+
   const saveCompletedToStorage = (nextIds: string[]) => {
     try {
       window.localStorage.setItem(COMPLETED_KEY, JSON.stringify(nextIds));
@@ -485,6 +514,38 @@ function RoadmapContent() {
     }
   }, [rawGoal, rawLevel]);
 
+  useEffect(() => {
+    try {
+      const rawCapstone = window.localStorage.getItem(CAPSTONE_KEY);
+      if (!rawCapstone) {
+        setProjectTitle("");
+        setProjectContent("");
+        return;
+      }
+      const allProjects = JSON.parse(rawCapstone) as Record<
+        string,
+        {
+          type?: ProjectType;
+          title?: string;
+          content?: string;
+        }
+      >;
+      const savedForGoal = allProjects[goal];
+      if (savedForGoal) {
+        setProjectType(
+          savedForGoal.type === "prompt-pack" ? "prompt-pack" : "weekly-plan"
+        );
+        setProjectTitle(savedForGoal.title || "");
+        setProjectContent(savedForGoal.content || "");
+      } else {
+        setProjectTitle("");
+        setProjectContent("");
+      }
+    } catch {
+      // xato bo'lsa jim o'tkazib yuboramiz
+    }
+  }, [goal]);
+
   const current = roadmaps[goal];
 
   const toggleModule = (moduleKey: string) => {
@@ -502,9 +563,12 @@ function RoadmapContent() {
   const handleResetProgress = () => {
     setCompletedIds([]);
     setSelectedAnswers({});
+    setProjectTitle("");
+    setProjectContent("");
     try {
       window.localStorage.removeItem(COMPLETED_KEY);
       window.localStorage.removeItem(STORAGE_KEY);
+      window.localStorage.removeItem(CAPSTONE_KEY);
     } catch {
       // xato bo'lsa jim o'tkazib yuboramiz
     }
@@ -538,6 +602,48 @@ function RoadmapContent() {
         saveCompletedToStorage(next);
         return next;
       });
+    }
+  };
+
+  const handleLoadTemplate = () => {
+    setProjectTitle(
+      projectType === "weekly-plan"
+        ? `${current.title} — Mening 1 haftalik rejam`
+        : `${current.title} — Shaxsiy promptlar to‘plamim`
+    );
+    setProjectContent(capstoneTemplates[goal][projectType]);
+    setProjectSaved(false);
+  };
+
+  const handleSaveProject = (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      const existingRaw = window.localStorage.getItem(CAPSTONE_KEY);
+      const existing = existingRaw
+        ? (JSON.parse(existingRaw) as Record<string, unknown>)
+        : {};
+      existing[goal] = {
+        type: projectType,
+        title: projectTitle.trim(),
+        content: projectContent.trim(),
+      };
+      window.localStorage.setItem(CAPSTONE_KEY, JSON.stringify(existing));
+      setProjectSaved(true);
+      setTimeout(() => setProjectSaved(false), 2500);
+    } catch {
+      // xato bo'lsa jim o'tkazib yuboramiz
+    }
+  };
+
+  const handleCopyProject = async () => {
+    const fullText = `${projectTitle ? projectTitle + "\n\n" : ""}${projectContent}`;
+    if (!fullText.trim()) return;
+    try {
+      await navigator.clipboard.writeText(fullText);
+      setProjectCopied(true);
+      setTimeout(() => setProjectCopied(false), 1800);
+    } catch {
+      // clipboard ruxsati bo'lmasa jim o'tkazib yuboramiz
     }
   };
 
@@ -740,6 +846,120 @@ function RoadmapContent() {
             </div>
           );
         })}
+      </div>
+
+      {/* 4-qadam: Sayt ichidagi yakuniy amaliy loyiha */}
+      <div className="mt-10 rounded-2xl border border-indigo-500/35 bg-slate-900/75 p-6 sm:p-8">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span className="rounded-md bg-indigo-500/15 px-2.5 py-1 text-xs font-semibold text-indigo-300">
+              Yakuniy amaliy loyiha (sayt ichida)
+            </span>
+            <h2 className="mt-2 text-2xl font-bold text-white">
+              O‘zingiz uchun haftalik reja yoki promptlar to‘plamini yarating
+            </h2>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleLoadTemplate}
+            className="rounded-xl border border-indigo-400/40 bg-indigo-500/15 px-4 py-2 text-xs font-semibold text-indigo-200 transition hover:bg-indigo-500/25"
+          >
+            Tayyor shablonni yuklash
+          </button>
+        </div>
+
+        <p className="mt-2 text-sm leading-relaxed text-slate-300">
+          Modullarda o‘rganganlaringizni mustahkamlash uchun o‘zingizga mos
+          haftalik o‘quv/ish rejasini yoki qayta ishlatiladigan promptlar
+          to‘plamini yozing. Natija brauzeringizda saqlanadi.
+        </p>
+
+        <form onSubmit={handleSaveProject} className="mt-5 space-y-4">
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setProjectType("weekly-plan");
+                setProjectSaved(false);
+              }}
+              className={`rounded-xl border px-4 py-2 text-xs font-semibold transition ${
+                projectType === "weekly-plan"
+                  ? "border-indigo-500 bg-indigo-600/25 text-white"
+                  : "border-slate-800 bg-slate-950/60 text-slate-300 hover:border-slate-700"
+              }`}
+            >
+              1. Haftalik AI reja
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setProjectType("prompt-pack");
+                setProjectSaved(false);
+              }}
+              className={`rounded-xl border px-4 py-2 text-xs font-semibold transition ${
+                projectType === "prompt-pack"
+                  ? "border-indigo-500 bg-indigo-600/25 text-white"
+                  : "border-slate-800 bg-slate-950/60 text-slate-300 hover:border-slate-700"
+              }`}
+            >
+              2. Shaxsiy promptlar to‘plami
+            </button>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-300">
+              Loyiha nomi
+            </label>
+            <input
+              type="text"
+              value={projectTitle}
+              onChange={(e) => {
+                setProjectTitle(e.target.value);
+                setProjectSaved(false);
+              }}
+              placeholder="Masalan: Mening haftalik AI o‘quv va ish rejam"
+              className="mt-1.5 w-full rounded-xl border border-slate-800 bg-slate-950/80 px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-300">
+              Reja yoki promptlar matni
+            </label>
+            <textarea
+              rows={6}
+              value={projectContent}
+              onChange={(e) => {
+                setProjectContent(e.target.value);
+                setProjectSaved(false);
+              }}
+              placeholder="Bu yerga haftalik rejangizni yoki 3–5 ta shaxsiy prompt shabloningizni yozing (yoki yuqoridan «Tayyor shablonni yuklash» tugmasini bosing)..."
+              className="mt-1.5 w-full rounded-xl border border-slate-800 bg-slate-950/80 px-4 py-3 text-sm leading-relaxed text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="submit"
+              className="rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-indigo-500"
+            >
+              Loyihani brauzerda saqlash
+            </button>
+            <button
+              type="button"
+              onClick={handleCopyProject}
+              className="rounded-xl border border-slate-700 bg-slate-800/80 px-4 py-2.5 text-xs font-semibold text-slate-200 transition hover:border-slate-600 hover:text-white"
+            >
+              {projectCopied ? "Nusxalandi!" : "Loyihani nusxalash"}
+            </button>
+            {projectSaved && (
+              <span className="text-xs font-semibold text-emerald-300">
+                ✓ Loyiha saqlandi!
+              </span>
+            )}
+          </div>
+        </form>
       </div>
     </section>
   );
