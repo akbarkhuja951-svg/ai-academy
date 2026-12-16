@@ -76,6 +76,7 @@ function RoadmapContent() {
 
   const syncSnapshotToCloud = useCallback(
     async (overrides?: {
+      assessment?: { goal?: string; level?: string } | null;
       goal?: GoalKey;
       level?: LevelKey;
       completedModules?: string[];
@@ -91,12 +92,16 @@ function RoadmapContent() {
 
       const nextGoal = overrides?.goal ?? goal;
       const nextLevel = overrides?.level ?? level;
+      const nextAssessment =
+        overrides && "assessment" in overrides
+          ? overrides.assessment ?? null
+          : { goal: nextGoal, level: nextLevel };
       const nextCompleted = overrides?.completedModules ?? completedIds;
       const nextCapstone = overrides?.capstoneProjects ?? readCapstoneMap();
       const nextLang = overrides?.lang ?? lang;
 
       await saveCloudProgress(user.id, {
-        assessment: { goal: nextGoal, level: nextLevel },
+        assessment: nextAssessment,
         completedModules: nextCompleted,
         capstoneProjects: nextCapstone,
         lang: nextLang,
@@ -251,6 +256,7 @@ function RoadmapContent() {
       // xato bo'lsa jim o'tkazib yuboramiz
     }
     void syncSnapshotToCloud({
+      assessment: null,
       completedModules: [],
       capstoneProjects: {},
     });
