@@ -29,6 +29,7 @@ export type ModuleItem = {
   selfCheckCriteria: LocalizedStringArray;
   exerciseTip: LocalizedText;
   samplePrompt: LocalizedText;
+  videoUrl?: string;
   quizzes: QuizItem[];
 };
 
@@ -182,6 +183,7 @@ export const roadmaps: Record<GoalKey, CourseRoadmap> = {
           ru: "Напиши 3 идеи и 2 конкретных примера по теме «Быстрое освоение материала». В конце отдельно укажи, какие места нужно проверить по источнику.",
           en: "Write 3 ideas and 2 concrete examples on «Fast topic learning». At the end, note which parts should be checked against a source.",
         },
+        videoUrl: "",
         quizzes: [
           {
             question: {
@@ -346,6 +348,7 @@ export const roadmaps: Record<GoalKey, CourseRoadmap> = {
           ru: "Составь план обучения на 5 дней. Контекст: начинающий ученик, 30 минут в день. Ограничения: кратко и простым языком. Формат: таблица из 5 строк.",
           en: "Create a 5-day study plan. Context: beginner learner, 30 minutes/day. Constraints: keep it short and simple. Format: 5-row table.",
         },
+        videoUrl: "",
         quizzes: [
           {
             question: {
@@ -510,6 +513,7 @@ export const roadmaps: Record<GoalKey, CourseRoadmap> = {
           ru: "Обобщи в 3 пунктах главные мысли текста ниже (без личных данных) и укажи, какие 2 утверждения нужно проверить по надёжному источнику: [текст]",
           en: "Summarize key points from the text below (no personal data) in 3 bullets and note which 2 claims need verification from a reliable source: [text]",
         },
+        videoUrl: "",
         quizzes: [
           {
             question: {
@@ -674,6 +678,7 @@ export const roadmaps: Record<GoalKey, CourseRoadmap> = {
           ru: "Я регулярно выполняю 3 задачи: [задача 1], [задача 2], [задача 3]. Составь для каждой короткий переиспользуемый шаблон промпта.",
           en: "I regularly do 3 tasks: [task 1], [task 2], [task 3]. Create a short, reusable prompt template for each.",
         },
+        videoUrl: "",
         quizzes: [
           {
             question: {
@@ -849,6 +854,7 @@ export const roadmaps: Record<GoalKey, CourseRoadmap> = {
           ru: "Напиши простую функцию на Python, которая принимает имя и уровень пользователя и возвращает приветствие, с пояснением каждой строки.",
           en: "Write a simple Python function taking a user's name and level and returning a tailored greeting, explaining each line.",
         },
+        videoUrl: "",
         quizzes: [
           {
             question: {
@@ -964,6 +970,7 @@ export const roadmaps: Record<GoalKey, CourseRoadmap> = {
           ru: "Составь схему Триггер -> Вход -> ИИ -> Результат для анализа и классификации нового обращения.",
           en: "Create a Trigger -> Input -> AI -> Output flow to analyze and classify a new inquiry.",
         },
+        videoUrl: "",
         quizzes: [
           {
             question: {

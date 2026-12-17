@@ -21,6 +21,7 @@ const STORAGE_KEY = "ai_academy_assessment_v1";
 const COMPLETED_KEY = "ai_academy_completed_modules_v1";
 const CAPSTONE_KEY = "ai_academy_capstone_v1";
 const LANG_KEY = "ai_academy_lang_v1";
+const QUIZ_ANSWERS_KEY = "ai_academy_quiz_answers_v1";
 
 function isGoalKey(val: string | null | undefined): val is GoalKey {
   return val === "ai-basics" || val === "python-ai" || val === "automation";
@@ -34,6 +35,28 @@ function isLangKey(val: string | null | undefined): val is LangKey {
   return val === "uz" || val === "ru" || val === "en";
 }
 
+function getYouTubeEmbedUrl(url?: string): string | null {
+  if (!url) return null;
+  try {
+    const parsed = new URL(url.trim());
+    if (parsed.hostname.includes("youtu.be")) {
+      const id = parsed.pathname.replace("/", "");
+      return id ? `https://www.youtube.com/embed/${id}` : null;
+    }
+    if (parsed.hostname.includes("youtube.com")) {
+      if (parsed.pathname.startsWith("/embed/")) {
+        const id = parsed.pathname.replace("/embed/", "");
+        return id ? `https://www.youtube.com/embed/${id}` : null;
+      }
+      const id = parsed.searchParams.get("v");
+      return id ? `https://www.youtube.com/embed/${id}` : null;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 function readCapstoneMap(): Record<string, unknown> {
   try {
     const raw = window.localStorage.getItem(CAPSTONE_KEY);
@@ -44,6 +67,33 @@ function readCapstoneMap(): Record<string, unknown> {
       : {};
   } catch {
     return {};
+  }
+}
+
+function readQuizAnswersMap(): Record<string, number> {
+  try {
+    const raw = window.localStorage.getItem(QUIZ_ANSWERS_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") return {};
+
+    const clean: Record<string, number> = {};
+    Object.entries(parsed as Record<string, unknown>).forEach(([key, val]) => {
+      if (typeof val === "number" && Number.isInteger(val) && val >= 0) {
+        clean[key] = val;
+      }
+    });
+    return clean;
+  } catch {
+    return {};
+  }
+}
+
+function writeQuizAnswersMap(answers: Record<string, number>) {
+  try {
+    window.localStorage.setItem(QUIZ_ANSWERS_KEY, JSON.stringify(answers));
+  } catch {
+    // xato bo'lsa jim o'tkazib yuboramiz
   }
 }
 
@@ -67,44 +117,160 @@ function countCorrectAnswers(
   return correct;
 }
 
+function countAnsweredQuestions(
+  moduleKey: string,
+  quizzes: QuizItem[],
+  answers: Record<string, number>
+): number {
+  let answered = 0;
+  quizzes.forEach((_, qIdx) => {
+    const answerKey = `${moduleKey}-q${qIdx}`;
+    if (typeof answers[answerKey] === "number") {
+      answered += 1;
+    }
+  });
+  return answered;
+}
+
 const extraLabels: Record<
   LangKey,
   {
     comparisonTitle: string;
     selfCheckTitle: string;
+    videoTitle: string;
+    videoPlaceholder: string;
+    tutorBadge: string;
+    tutorTitle: string;
+    tutorSubtitle: string;
+    tutorModuleContext: (title: string) => string;
+    tutorPlaceholder: string;
+    tutorAskButton: string;
+    tutorThinking: string;
+    tutorLabel: string;
+    tutorEmptyError: string;
     passCriteriaNote: (required: number, total: number) => string;
     scoreStatus: (correct: number, total: number, passed: boolean) => string;
+    retryQuizButton: string;
+    nextStepPassedAllAnswered: (hasNextModule: boolean) => string;
+    nextStepPartialAnswered: (
+      answered: number,
+      total: number,
+      neededMore: number
+    ) => string;
+    nextStepAllAnsweredNotPassed: (neededMore: number) => string;
+    nextStepNotStarted: (required: number, total: number) => string;
   }
 > = {
   uz: {
     comparisonTitle: "So‘rovni solishtirish (yomon vs yaxshilangan)",
     selfCheckTitle: "O‘zini tekshirish mezoni",
+    videoTitle: "Video dars",
+    videoPlaceholder:
+      "Ushbu modul uchun video dars havolasi tez orada qo‘shiladi.",
+    tutorBadge: "AI Tutor (Server)",
+    tutorTitle: "Dars bo‘yicha savol-javob",
+    tutorSubtitle:
+      "Tushunmagan joyingizni so‘rang yoki so‘rovingizni yaxshilash bo‘yicha maslahat oling. Maxfiy ma’lumot kiritmang.",
+    tutorModuleContext: (title) => `Joriy modul: ${title}`,
+    tutorPlaceholder:
+      "Masalan: «Nima uchun rol berish sehrli usul emas, misol bilan tushuntir?»",
+    tutorAskButton: "Savol berish",
+    tutorThinking: "Javob tayyorlanmoqda...",
+    tutorLabel: "AI Tutor javobi",
+    tutorEmptyError: "Iltimos, avval savol yozing.",
     passCriteriaNote: (required, total) =>
-      `Modul testidan o‘tish mezoni: ${total} ta savoldan kamida ${required} tasiga to‘g‘ri javob berish.`,
+      `Modul testidan o‘tish mezoni: ${total} ta savoldan kamida ${required} tasiga to‘g‘ri javob berish (javoblar avtomatik saqlanadi).`,
     scoreStatus: (correct, total, passed) =>
       `Natija: ${correct} / ${total} to‘g‘ri — ${
         passed ? "O‘tish mezoni bajarildi" : "Davom eting"
       }`,
+    retryQuizButton: "Javoblarni tozalash / qayta urinish",
+    nextStepPassedAllAnswered: (hasNextModule) =>
+      hasNextModule
+        ? "Keyingi qadam: O‘tish mezonini bajardingiz! Endi amaliy mashqni sinab ko‘ring va keyingi modulga o‘ting."
+        : "Keyingi qadam: O‘tish mezonini bajardingiz! Endi quyidagi yakuniy mini-loyihani (haftalik reja yoki promptlar to‘plami) to‘ldiring.",
+    nextStepPartialAnswered: (answered, total, neededMore) =>
+      neededMore > 0
+        ? `Keyingi qadam: ${total} ta savoldan ${answered} tasiga javob berdingiz. Yana kamida ${neededMore} ta to‘g‘ri javob bilan o‘tish mezoniga yetasiz.`
+        : `Keyingi qadam: ${total} ta savoldan ${answered} tasiga javob berdingiz. Qolgan savollarni ham ko‘rib chiqing.`,
+    nextStepAllAnsweredNotPassed: (neededMore) =>
+      `Keyingi qadam: Hozircha o‘tish mezoniga yana ${neededMore} ta to‘g‘ri javob yetishmayapti. Qizil/sariq izohlarni o‘qing va «Javoblarni tozalash / qayta urinish» tugmasi bilan testni qayta ishlang.`,
+    nextStepNotStarted: (required, total) =>
+      `Keyingi qadam: Quyidagi ${total} ta savolni belgilang (kamida ${required} ta to‘g‘ri javob kerak). Tanlagan javoblaringiz saqlab boriladi.`,
   },
   ru: {
     comparisonTitle: "Сравнение запросов (слабый vs улучшенный)",
     selfCheckTitle: "Критерии самопроверки",
+    videoTitle: "Видеоурок",
+    videoPlaceholder:
+      "Ссылка на видеоурок для этого модуля скоро будет добавлена.",
+    tutorBadge: "AI Tutor (Сервер)",
+    tutorTitle: "Вопросы и подсказки по уроку",
+    tutorSubtitle:
+      "Спросите о непонятном моменте или попросите улучшить формулировку запроса. Не вводите конфиденциальные данные.",
+    tutorModuleContext: (title) => `Текущий модуль: ${title}`,
+    tutorPlaceholder:
+      "Например: «Объясни на примере, почему роль — это контекст, а не магия?»",
+    tutorAskButton: "Спросить",
+    tutorThinking: "Готовлю ответ...",
+    tutorLabel: "Ответ AI Tutor",
+    tutorEmptyError: "Пожалуйста, сначала напишите вопрос.",
     passCriteriaNote: (required, total) =>
-      `Критерий прохождения теста модуля: минимум ${required} из ${total} правильных ответов.`,
+      `Критерий прохождения теста модуля: минимум ${required} из ${total} правильных ответов (ответы сохраняются автоматически).`,
     scoreStatus: (correct, total, passed) =>
       `Результат: ${correct} / ${total} верно — ${
         passed ? "Критерий выполнен" : "Продолжайте"
       }`,
+    retryQuizButton: "Очистить ответы / пройти заново",
+    nextStepPassedAllAnswered: (hasNextModule) =>
+      hasNextModule
+        ? "Следующий шаг: Критерий выполнен! Попробуйте практическое упражнение и переходите к следующему модулю."
+        : "Следующий шаг: Критерий выполнен! Теперь заполните итоговый мини-проект (недельный план или набор промптов) ниже.",
+    nextStepPartialAnswered: (answered, total, neededMore) =>
+      neededMore > 0
+        ? `Следующий шаг: Вы ответили на ${answered} из ${total} вопросов. Нужно ещё минимум ${neededMore} верных ответов для прохождения.`
+        : `Следующий шаг: Вы ответили на ${answered} из ${total} вопросов. Проверьте оставшиеся вопросы.`,
+    nextStepAllAnsweredNotPassed: (neededMore) =>
+      `Следующий шаг: До порога прохождения не хватает ещё ${neededMore} верных ответов. Прочитайте пояснения и нажмите «Очистить ответы / пройти заново».`,
+    nextStepNotStarted: (required, total) =>
+      `Следующий шаг: Ответьте на ${total} вопросов ниже (нужно минимум ${required} верных). Ваши ответы сохраняются.`,
   },
   en: {
     comparisonTitle: "Prompt comparison (weak vs improved)",
     selfCheckTitle: "Self-check criteria",
+    videoTitle: "Video lesson",
+    videoPlaceholder:
+      "A video lesson link for this module will be added soon.",
+    tutorBadge: "AI Tutor (Server)",
+    tutorTitle: "Lesson Q&A and guidance",
+    tutorSubtitle:
+      "Ask about anything unclear or get help refining a prompt. Do not enter sensitive data.",
+    tutorModuleContext: (title) => `Current module: ${title}`,
+    tutorPlaceholder:
+      "For example: «Why is setting a role extra context rather than magic? Give an example.»",
+    tutorAskButton: "Ask tutor",
+    tutorThinking: "Preparing response...",
+    tutorLabel: "AI Tutor reply",
+    tutorEmptyError: "Please enter a question first.",
     passCriteriaNote: (required, total) =>
-      `Module quiz pass threshold: at least ${required} of ${total} correct answers.`,
+      `Module quiz pass threshold: at least ${required} of ${total} correct answers (answers are saved automatically).`,
     scoreStatus: (correct, total, passed) =>
       `Score: ${correct} / ${total} correct — ${
         passed ? "Threshold met" : "Keep going"
       }`,
+    retryQuizButton: "Clear answers / try again",
+    nextStepPassedAllAnswered: (hasNextModule) =>
+      hasNextModule
+        ? "Next step: You met the pass threshold! Try the practice exercise and move on to the next module."
+        : "Next step: You met the pass threshold! Now complete the capstone mini-project (weekly plan or prompt pack) below.",
+    nextStepPartialAnswered: (answered, total, neededMore) =>
+      neededMore > 0
+        ? `Next step: You answered ${answered} of ${total} questions. You need at least ${neededMore} more correct answer(s) to pass.`
+        : `Next step: You answered ${answered} of ${total} questions. Review the remaining questions as well.`,
+    nextStepAllAnsweredNotPassed: (neededMore) =>
+      `Next step: You need ${neededMore} more correct answer(s) to reach the pass threshold. Read the explanations and click «Clear answers / try again» to retry.`,
+    nextStepNotStarted: (required, total) =>
+      `Next step: Answer the ${total} questions below (at least ${required} correct needed). Your selected answers are saved.`,
   },
 };
 
@@ -127,6 +293,11 @@ function RoadmapContent() {
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, number>>(
     {}
   );
+
+  const [tutorQuestion, setTutorQuestion] = useState("");
+  const [tutorReply, setTutorReply] = useState("");
+  const [tutorError, setTutorError] = useState("");
+  const [tutorLoading, setTutorLoading] = useState(false);
 
   const [projectType, setProjectType] = useState<ProjectType>("weekly-plan");
   const [projectTitle, setProjectTitle] = useState("");
@@ -274,6 +445,8 @@ function RoadmapContent() {
           );
         }
       }
+
+      setSelectedAnswers(readQuizAnswersMap());
     } catch {
       // xato bo'lsa jim o'tkazib yuboramiz
     }
@@ -296,6 +469,46 @@ function RoadmapContent() {
   }, [goal, applyCapstoneForGoal]);
 
   const current = roadmaps[goal];
+  const activeModule =
+    openExerciseIdx !== null && current.modules[openExerciseIdx]
+      ? current.modules[openExerciseIdx]
+      : current.modules[0];
+
+  const handleAskTutor = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = tutorQuestion.trim();
+    if (!trimmed) {
+      setTutorError(extra.tutorEmptyError);
+      return;
+    }
+
+    setTutorError("");
+    setTutorLoading(true);
+
+    try {
+      const res = await fetch("/api/tutor", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: trimmed,
+          lang,
+          moduleTitle: activeModule?.name[lang] || current.title[lang],
+          moduleObjective: activeModule?.objective[lang] || "",
+        }),
+      });
+
+      const data = (await res.json()) as { reply?: string; error?: string };
+      if (!res.ok) {
+        setTutorError(data.error || "Xatolik yuz berdi.");
+      } else {
+        setTutorReply(data.reply || "");
+      }
+    } catch {
+      setTutorError("Server bilan bog‘lanishda xatolik yuz berdi.");
+    } finally {
+      setTutorLoading(false);
+    }
+  };
 
   const toggleModule = (moduleKey: string) => {
     setCompletedIds((prev) => {
@@ -318,6 +531,7 @@ function RoadmapContent() {
       window.localStorage.removeItem(COMPLETED_KEY);
       window.localStorage.removeItem(STORAGE_KEY);
       window.localStorage.removeItem(CAPSTONE_KEY);
+      window.localStorage.removeItem(QUIZ_ANSWERS_KEY);
     } catch {
       // xato bo'lsa jim o'tkazib yuboramiz
     }
@@ -351,6 +565,7 @@ function RoadmapContent() {
       [answerKey]: optionIdx,
     };
     setSelectedAnswers(updatedAnswers);
+    writeQuizAnswersMap(updatedAnswers);
 
     const correctCount = countCorrectAnswers(moduleKey, quizzes, updatedAnswers);
     const requiredCount = getRequiredCorrectCount(quizzes.length);
@@ -360,6 +575,15 @@ function RoadmapContent() {
       setCompletedIds(nextCompleted);
       saveCompletedToStorage(nextCompleted);
     }
+  };
+
+  const handleRetryModuleQuiz = (moduleKey: string, quizzes: QuizItem[]) => {
+    const nextAnswers = { ...selectedAnswers };
+    quizzes.forEach((_, qIdx) => {
+      delete nextAnswers[`${moduleKey}-q${qIdx}`];
+    });
+    setSelectedAnswers(nextAnswers);
+    writeQuizAnswersMap(nextAnswers);
   };
 
   const handleLoadTemplate = () => {
@@ -496,7 +720,31 @@ function RoadmapContent() {
               mod.quizzes,
               selectedAnswers
             );
+            const answeredCount = countAnsweredQuestions(
+              moduleKey,
+              mod.quizzes,
+              selectedAnswers
+            );
             const passedThreshold = correctCount >= requiredCorrect;
+            const hasNextModule = idx < current.modules.length - 1;
+            const neededMore = Math.max(0, requiredCorrect - correctCount);
+            const embedUrl = getYouTubeEmbedUrl(mod.videoUrl);
+
+            let nextStepMessage = extra.nextStepNotStarted(
+              requiredCorrect,
+              totalQuestions
+            );
+            if (passedThreshold) {
+              nextStepMessage = extra.nextStepPassedAllAnswered(hasNextModule);
+            } else if (answeredCount >= totalQuestions && totalQuestions > 0) {
+              nextStepMessage = extra.nextStepAllAnsweredNotPassed(neededMore);
+            } else if (answeredCount > 0) {
+              nextStepMessage = extra.nextStepPartialAnswered(
+                answeredCount,
+                totalQuestions,
+                neededMore
+              );
+            }
 
             return (
               <div
@@ -586,6 +834,27 @@ function RoadmapContent() {
 
                 {isExerciseOpen && (
                   <div className="mt-4 space-y-4 rounded-xl border border-slate-800 bg-slate-950/80 p-4 text-sm">
+                    <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-3.5">
+                      <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-indigo-300">
+                        {extra.videoTitle}
+                      </p>
+                      {embedUrl ? (
+                        <div className="aspect-video w-full overflow-hidden rounded-lg border border-slate-800">
+                          <iframe
+                            src={embedUrl}
+                            title={mod.name[lang]}
+                            className="h-full w-full"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            allowFullScreen
+                          />
+                        </div>
+                      ) : (
+                        <p className="text-xs text-slate-400">
+                          {extra.videoPlaceholder}
+                        </p>
+                      )}
+                    </div>
+
                     <p className="text-slate-300">
                       <strong className="text-indigo-300">
                         {t.exerciseTipLabel}
@@ -618,17 +887,41 @@ function RoadmapContent() {
                         <p className="text-xs font-semibold uppercase tracking-wider text-indigo-300">
                           {t.quizTitle}
                         </p>
-                        <span className="text-xs font-medium text-slate-300">
-                          {extra.scoreStatus(
-                            correctCount,
-                            totalQuestions,
-                            passedThreshold
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-xs font-medium text-slate-300">
+                            {extra.scoreStatus(
+                              correctCount,
+                              totalQuestions,
+                              passedThreshold
+                            )}
+                          </span>
+                          {answeredCount > 0 && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleRetryModuleQuiz(moduleKey, mod.quizzes)
+                              }
+                              className="rounded border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-200 hover:bg-slate-700"
+                            >
+                              {extra.retryQuizButton}
+                            </button>
                           )}
-                        </span>
+                        </div>
                       </div>
+
                       <p className="text-xs text-slate-400">
                         {extra.passCriteriaNote(requiredCorrect, totalQuestions)}
                       </p>
+
+                      <div
+                        className={`rounded-lg border p-3 text-xs leading-relaxed ${
+                          passedThreshold
+                            ? "border-emerald-500/35 bg-emerald-950/25 text-emerald-200"
+                            : "border-indigo-500/30 bg-indigo-950/25 text-indigo-200"
+                        }`}
+                      >
+                        {nextStepMessage}
+                      </div>
 
                       {mod.quizzes.map((quiz, qIdx) => {
                         const answerKey = `${moduleKey}-q${qIdx}`;
@@ -700,6 +993,64 @@ function RoadmapContent() {
               </div>
             );
           })}
+        </div>
+
+        <div className="mt-10 rounded-2xl border border-indigo-500/35 bg-slate-900/75 p-6 sm:p-8">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="rounded-md bg-indigo-500/15 px-2.5 py-1 text-xs font-semibold text-indigo-300">
+              {extra.tutorBadge}
+            </span>
+            <span className="text-xs text-slate-400">
+              {extra.tutorModuleContext(
+                activeModule?.name[lang] || current.title[lang]
+              )}
+            </span>
+          </div>
+
+          <h2 className="mt-2 text-2xl font-bold text-white">
+            {extra.tutorTitle}
+          </h2>
+          <p className="mt-1.5 text-sm leading-relaxed text-slate-300">
+            {extra.tutorSubtitle}
+          </p>
+
+          <form onSubmit={handleAskTutor} className="mt-4 space-y-3">
+            <textarea
+              rows={3}
+              value={tutorQuestion}
+              onChange={(e) => {
+                setTutorQuestion(e.target.value);
+                if (tutorError) setTutorError("");
+              }}
+              placeholder={extra.tutorPlaceholder}
+              className="w-full rounded-xl border border-slate-800 bg-slate-950/80 px-4 py-3 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+            />
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="submit"
+                disabled={tutorLoading}
+                className="rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-indigo-500 disabled:opacity-50"
+              >
+                {tutorLoading ? extra.tutorThinking : extra.tutorAskButton}
+              </button>
+              {tutorError && (
+                <span className="text-xs font-medium text-rose-300">
+                  {tutorError}
+                </span>
+              )}
+            </div>
+          </form>
+
+          {tutorReply && (
+            <div className="mt-4 rounded-xl border border-slate-800 bg-slate-950/85 p-4">
+              <p className="text-xs font-semibold uppercase tracking-wider text-indigo-300">
+                {extra.tutorLabel}
+              </p>
+              <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-slate-200">
+                {tutorReply}
+              </p>
+            </div>
+          )}
         </div>
 
         <div className="mt-10 rounded-2xl border border-indigo-500/35 bg-slate-900/75 p-6 sm:p-8">
