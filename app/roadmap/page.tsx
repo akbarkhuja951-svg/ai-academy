@@ -24,6 +24,8 @@ const LANG_KEY = "ai_academy_lang_v1";
 const QUIZ_ANSWERS_KEY = "ai_academy_quiz_answers_v1";
 const STREAK_KEY = "ai_academy_streak_v1";
 
+type LessonStage = "watch" | "try" | "feedback";
+
 type StreakState = {
   count: number;
   lastDate: string;
@@ -233,6 +235,10 @@ const extraLabels: Record<
   LangKey,
   {
     pathTitle: string;
+    progressNavLink: string;
+    stageWatch: string;
+    stageTry: string;
+    stageFeedback: string;
     youAreHereBadge: string;
     completedNodeBadge: string;
     upcomingNodeBadge: string;
@@ -295,6 +301,10 @@ const extraLabels: Record<
 > = {
   uz: {
     pathTitle: "Mening Yo‘lim",
+    progressNavLink: "Natijalarim",
+    stageWatch: "1. Watch",
+    stageTry: "2. Try",
+    stageFeedback: "3. Get Feedback",
     youAreHereBadge: "SIZ SHU YERDASIZ",
     completedNodeBadge: "BAJARILDI",
     upcomingNodeBadge: "KEYINGI QADAM",
@@ -377,6 +387,10 @@ const extraLabels: Record<
   },
   ru: {
     pathTitle: "Мой путь",
+    progressNavLink: "Прогресс",
+    stageWatch: "1. Watch",
+    stageTry: "2. Try",
+    stageFeedback: "3. Get Feedback",
     youAreHereBadge: "ВЫ ЗДЕСЬ",
     completedNodeBadge: "ГОТОВО",
     upcomingNodeBadge: "ДАЛЕЕ",
@@ -459,6 +473,10 @@ const extraLabels: Record<
   },
   en: {
     pathTitle: "My Path",
+    progressNavLink: "Progress",
+    stageWatch: "1. Watch",
+    stageTry: "2. Try",
+    stageFeedback: "3. Get Feedback",
     youAreHereBadge: "YOU ARE HERE",
     completedNodeBadge: "COMPLETED",
     upcomingNodeBadge: "UP NEXT",
@@ -556,6 +574,7 @@ function RoadmapContent() {
   );
   const [completedIds, setCompletedIds] = useState<string[]>([]);
   const [openExerciseIdx, setOpenExerciseIdx] = useState<number | null>(0);
+  const [lessonStage, setLessonStage] = useState<LessonStage>("watch");
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, number>>(
     {}
@@ -868,6 +887,7 @@ function RoadmapContent() {
     }
 
     setOpenExerciseIdx(currentModuleIdx);
+    setLessonStage("watch");
     requestAnimationFrame(() => {
       moduleCardRefs.current[currentModuleIdx]?.scrollIntoView({
         behavior: "smooth",
@@ -1251,6 +1271,12 @@ function RoadmapContent() {
             AI <span className="text-indigo-400">Academy</span>
           </Link>
           <div className="flex flex-wrap items-center gap-3 text-xs sm:gap-4 sm:text-sm">
+            <Link
+              href="/progress"
+              className="text-slate-300 transition hover:text-white"
+            >
+              {extra.progressNavLink}
+            </Link>
             <Link href="/assessment" className="text-slate-300 hover:text-white">
               {t.assessmentLink}
             </Link>
@@ -1346,7 +1372,6 @@ function RoadmapContent() {
           </div>
         )}
 
-        {/* Vertikal yo'nalish chizig'i ("My Path") */}
         <div className="relative mt-8 pl-8 sm:pl-10">
           <div
             aria-hidden="true"
@@ -1357,7 +1382,8 @@ function RoadmapContent() {
             {current.modules.map((mod, idx) => {
               const moduleKey = `${goal}-${idx}`;
               const isDone = completedIds.includes(moduleKey);
-              const isCurrentNode = !allModulesCompleted && idx === currentModuleIdx;
+              const isCurrentNode =
+                !allModulesCompleted && idx === currentModuleIdx;
               const isExerciseOpen = openExerciseIdx === idx;
               const totalQuestions = mod.quizzes.length;
               const requiredCorrect = getRequiredCorrectCount(totalQuestions);
@@ -1400,7 +1426,6 @@ function RoadmapContent() {
                   }}
                   className="relative"
                 >
-                  {/* Yo'l chizig'idagi tugun (Node) */}
                   <span
                     aria-hidden="true"
                     className={`absolute -left-8 top-6 flex h-6 w-6 items-center justify-center rounded-full border-2 text-[11px] font-bold sm:-left-10 sm:h-8 sm:w-8 sm:text-xs ${
@@ -1456,9 +1481,14 @@ function RoadmapContent() {
                       <div className="flex flex-wrap items-center gap-2">
                         <button
                           type="button"
-                          onClick={() =>
-                            setOpenExerciseIdx(isExerciseOpen ? null : idx)
-                          }
+                          onClick={() => {
+                            if (isExerciseOpen) {
+                              setOpenExerciseIdx(null);
+                            } else {
+                              setOpenExerciseIdx(idx);
+                              setLessonStage("watch");
+                            }
+                          }}
                           className="rounded-lg border border-indigo-500/40 bg-indigo-500/10 px-3 py-1.5 text-xs font-semibold text-indigo-200 transition hover:bg-indigo-500/20"
                         >
                           {isExerciseOpen
@@ -1507,193 +1537,301 @@ function RoadmapContent() {
                       <strong>{t.lessonLabel}</strong> {mod.lesson[lang]}
                     </p>
 
-                    <div className="mt-3 grid gap-2 rounded-xl border border-slate-800/90 bg-slate-950/60 p-3 text-xs sm:grid-cols-2 sm:p-3.5">
-                      <div className="rounded-lg border border-rose-500/20 bg-rose-950/15 p-3 text-rose-200">
-                        {mod.badVsGoodPrompt.bad[lang]}
-                      </div>
-                      <div className="rounded-lg border border-emerald-500/25 bg-emerald-950/15 p-3 text-emerald-200">
-                        {mod.badVsGoodPrompt.good[lang]}
-                      </div>
-                    </div>
-
-                    <p className="mt-2.5 text-xs leading-relaxed text-slate-300 sm:text-sm">
-                      <strong>{t.exampleLabel}</strong> {mod.example[lang]}
-                    </p>
-                    <p className="mt-2 text-xs leading-relaxed text-slate-300 sm:text-sm">
-                      <strong>{t.practiceLabel}</strong>{" "}
-                      {mod.practiceExercise[lang]}
-                    </p>
-
-                    <div className="mt-3 rounded-xl border border-slate-800/80 bg-slate-950/50 p-3.5 text-xs text-slate-300">
-                      <p className="font-semibold text-indigo-300">
-                        {extra.selfCheckTitle}
-                      </p>
-                      <ul className="mt-1.5 space-y-1">
-                        {mod.selfCheckCriteria[lang].map((criterion) => (
-                          <li key={criterion}>• {criterion}</li>
-                        ))}
-                      </ul>
-                    </div>
-
                     {isExerciseOpen && (
-                      <div className="mt-4 space-y-4 rounded-xl border border-slate-800 bg-slate-950/80 p-3.5 text-sm sm:p-4">
-                        <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-3.5">
-                          <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-indigo-300">
-                            {extra.videoTitle}
-                          </p>
-                          {embedUrl ? (
-                            <div className="aspect-video w-full overflow-hidden rounded-lg border border-slate-800">
-                              <iframe
-                                src={embedUrl}
-                                title={mod.name[lang]}
-                                className="h-full w-full"
-                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                                allowFullScreen
-                              />
-                            </div>
-                          ) : (
-                            <p className="text-xs text-slate-400">
-                              {extra.videoPlaceholder}
-                            </p>
-                          )}
+                      <div className="mt-4 space-y-4 rounded-2xl border border-indigo-500/30 bg-slate-950/85 p-3.5 text-sm sm:p-5">
+                        <div className="grid grid-cols-3 gap-2 rounded-xl border border-slate-800 bg-slate-900/90 p-1">
+                          {(
+                            [
+                              { id: "watch", label: extra.stageWatch },
+                              { id: "try", label: extra.stageTry },
+                              { id: "feedback", label: extra.stageFeedback },
+                            ] as Array<{ id: LessonStage; label: string }>
+                          ).map((st) => (
+                            <button
+                              key={st.id}
+                              type="button"
+                              onClick={() => setLessonStage(st.id)}
+                              className={`min-h-[40px] rounded-lg px-2 py-1.5 text-xs font-bold transition ${
+                                lessonStage === st.id
+                                  ? "bg-indigo-600 text-white shadow"
+                                  : "text-slate-300 hover:bg-slate-800 hover:text-white"
+                              }`}
+                            >
+                              {st.label}
+                            </button>
+                          ))}
                         </div>
 
-                        <p className="text-xs leading-relaxed text-slate-300 sm:text-sm">
-                          <strong className="text-indigo-300">
-                            {t.exerciseTipLabel}
-                          </strong>{" "}
-                          {mod.exerciseTip[lang]}
-                        </p>
+                        {lessonStage === "watch" && (
+                          <div className="space-y-4">
+                            <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-3.5">
+                              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-indigo-300">
+                                {extra.videoTitle}
+                              </p>
+                              {embedUrl ? (
+                                <div className="aspect-video w-full overflow-hidden rounded-lg border border-slate-800">
+                                  <iframe
+                                    src={embedUrl}
+                                    title={mod.name[lang]}
+                                    className="h-full w-full"
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                    allowFullScreen
+                                  />
+                                </div>
+                              ) : (
+                                <p className="text-xs text-slate-400">
+                                  {extra.videoPlaceholder}
+                                </p>
+                              )}
+                            </div>
 
-                        <div className="rounded-lg border border-slate-800 bg-slate-900/90 p-3">
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="text-xs font-semibold text-slate-400">
-                              {t.samplePromptLabel}
-                            </span>
+                            <div className="rounded-xl border border-slate-800/80 bg-slate-900/50 p-3.5 text-xs text-slate-300">
+                              <p className="font-semibold text-indigo-300">
+                                {extra.selfCheckTitle}
+                              </p>
+                              <ul className="mt-1.5 space-y-1">
+                                {mod.selfCheckCriteria[lang].map((criterion) => (
+                                  <li key={criterion}>• {criterion}</li>
+                                ))}
+                              </ul>
+                            </div>
+
                             <button
                               type="button"
-                              onClick={() =>
-                                handleCopyPrompt(mod.samplePrompt[lang], idx)
-                              }
-                              className="rounded bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-200 hover:bg-slate-700"
+                              onClick={() => setLessonStage("try")}
+                              className="h-11 w-full rounded-xl bg-indigo-600 px-4 text-xs font-bold text-white transition hover:bg-indigo-500"
                             >
-                              {copiedIdx === idx ? t.copiedButton : t.copyButton}
+                              {extra.stageTry} →
                             </button>
                           </div>
-                          <p className="mt-2 font-mono text-xs leading-relaxed text-indigo-100">
-                            {mod.samplePrompt[lang]}
-                          </p>
-                        </div>
+                        )}
 
-                        <div className="space-y-4 rounded-lg border border-slate-800 bg-slate-900/70 p-3.5 sm:p-4">
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <p className="text-xs font-semibold uppercase tracking-wider text-indigo-300">
-                              {t.quizTitle}
+                        {lessonStage === "try" && (
+                          <div className="space-y-4">
+                            <div className="grid gap-2 rounded-xl border border-slate-800/90 bg-slate-900/60 p-3 text-xs sm:grid-cols-2">
+                              <div className="rounded-lg border border-rose-500/20 bg-rose-950/15 p-3 text-rose-200">
+                                {mod.badVsGoodPrompt.bad[lang]}
+                              </div>
+                              <div className="rounded-lg border border-emerald-500/25 bg-emerald-950/15 p-3 text-emerald-200">
+                                {mod.badVsGoodPrompt.good[lang]}
+                              </div>
+                            </div>
+
+                            <p className="text-xs leading-relaxed text-slate-300 sm:text-sm">
+                              <strong>{t.exampleLabel}</strong>{" "}
+                              {mod.example[lang]}
                             </p>
-                            <div className="flex flex-wrap items-center gap-2">
-                              <span className="text-xs font-medium text-slate-300">
+                            <p className="text-xs leading-relaxed text-slate-300 sm:text-sm">
+                              <strong>{t.practiceLabel}</strong>{" "}
+                              {mod.practiceExercise[lang]}
+                            </p>
+
+                            <p className="text-xs leading-relaxed text-slate-300 sm:text-sm">
+                              <strong className="text-indigo-300">
+                                {t.exerciseTipLabel}
+                              </strong>{" "}
+                              {mod.exerciseTip[lang]}
+                            </p>
+
+                            <div className="rounded-lg border border-slate-800 bg-slate-900/90 p-3">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-xs font-semibold text-slate-400">
+                                  {t.samplePromptLabel}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    handleCopyPrompt(mod.samplePrompt[lang], idx)
+                                  }
+                                  className="rounded bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-200 hover:bg-slate-700"
+                                >
+                                  {copiedIdx === idx
+                                    ? t.copiedButton
+                                    : t.copyButton}
+                                </button>
+                              </div>
+                              <p className="mt-2 font-mono text-xs leading-relaxed text-indigo-100">
+                                {mod.samplePrompt[lang]}
+                              </p>
+                            </div>
+
+                            <div className="space-y-4 rounded-lg border border-slate-800 bg-slate-900/70 p-3.5 sm:p-4">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <p className="text-xs font-semibold uppercase tracking-wider text-indigo-300">
+                                  {t.quizTitle}
+                                </p>
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <span className="text-xs font-medium text-slate-300">
+                                    {extra.scoreStatus(
+                                      correctCount,
+                                      totalQuestions,
+                                      passedThreshold
+                                    )}
+                                  </span>
+                                  {answeredCount > 0 && (
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        handleRetryModuleQuiz(
+                                          moduleKey,
+                                          mod.quizzes
+                                        )
+                                      }
+                                      className="rounded border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-200 hover:bg-slate-700"
+                                    >
+                                      {extra.retryQuizButton}
+                                    </button>
+                                  )}
+                                </div>
+                              </div>
+
+                              <p className="text-xs text-slate-400">
+                                {extra.passCriteriaNote(
+                                  requiredCorrect,
+                                  totalQuestions
+                                )}
+                              </p>
+
+                              {mod.quizzes.map((quiz, qIdx) => {
+                                const answerKey = `${moduleKey}-q${qIdx}`;
+                                const chosenOption = selectedAnswers[answerKey];
+                                const hasAnswered =
+                                  typeof chosenOption === "number";
+                                const isCorrect =
+                                  hasAnswered &&
+                                  chosenOption === quiz.correctIndex;
+
+                                return (
+                                  <div
+                                    key={answerKey}
+                                    className="rounded-lg border border-slate-800/90 bg-slate-950/60 p-3.5"
+                                  >
+                                    <p className="text-xs font-semibold text-indigo-300">
+                                      {qIdx + 1}. {quiz.question[lang]}
+                                    </p>
+
+                                    <div className="mt-2.5 grid gap-2">
+                                      {quiz.options[lang].map((opt, optIdx) => {
+                                        const isPicked = chosenOption === optIdx;
+                                        return (
+                                          <button
+                                            type="button"
+                                            key={opt}
+                                            onClick={() =>
+                                              handleSelectAnswer(
+                                                moduleKey,
+                                                qIdx,
+                                                optIdx,
+                                                mod.quizzes
+                                              )
+                                            }
+                                            className={`min-h-[44px] rounded-lg border px-3.5 py-2.5 text-left text-xs transition ${
+                                              isPicked
+                                                ? optIdx === quiz.correctIndex
+                                                  ? "border-emerald-500 bg-emerald-600/20 text-emerald-100"
+                                                  : "border-rose-500 bg-rose-600/20 text-rose-100"
+                                                : "border-slate-800 bg-slate-950/90 text-slate-300 hover:border-slate-700"
+                                            }`}
+                                          >
+                                            {opt}
+                                          </button>
+                                        );
+                                      })}
+                                    </div>
+
+                                    {hasAnswered && (
+                                      <div
+                                        className={`mt-3 rounded-lg border p-3 text-xs leading-relaxed ${
+                                          isCorrect
+                                            ? "border-emerald-500/40 bg-emerald-950/30 text-emerald-200"
+                                            : "border-amber-500/40 bg-amber-950/30 text-amber-200"
+                                        }`}
+                                      >
+                                        <strong>
+                                          {isCorrect
+                                            ? t.quizCorrectPrefix
+                                            : t.quizIncorrectPrefix}
+                                        </strong>{" "}
+                                        {quiz.explanation[lang]}
+                                      </div>
+                                    )}
+                                  </div>
+                                );
+                              })}
+                            </div>
+
+                            <button
+                              type="button"
+                              onClick={() => setLessonStage("feedback")}
+                              className="h-11 w-full rounded-xl bg-indigo-600 px-4 text-xs font-bold text-white transition hover:bg-indigo-500"
+                            >
+                              {extra.stageFeedback} →
+                            </button>
+                          </div>
+                        )}
+
+                        {lessonStage === "feedback" && (
+                          <div className="space-y-3">
+                            <div
+                              className={`rounded-xl border p-3.5 text-xs leading-relaxed ${
+                                passedThreshold
+                                  ? "border-emerald-500/35 bg-emerald-950/25 text-emerald-200"
+                                  : "border-indigo-500/30 bg-indigo-950/25 text-indigo-200"
+                              }`}
+                            >
+                              {nextStepMessage}
+                            </div>
+
+                            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-900/70 px-3.5 py-2.5 text-xs">
+                              <span className="font-semibold text-slate-200">
                                 {extra.scoreStatus(
                                   correctCount,
                                   totalQuestions,
                                   passedThreshold
                                 )}
                               </span>
-                              {answeredCount > 0 && (
+                              <span className="text-amber-300">
+                                {extra.reviewCountBadge(missedEntries.length)}
+                              </span>
+                            </div>
+
+                            <div className="flex flex-wrap gap-2 pt-1">
+                              <button
+                                type="button"
+                                onClick={() => setLessonStage("try")}
+                                className="rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2 text-xs font-semibold text-slate-200 transition hover:border-slate-600 hover:text-white"
+                              >
+                                ← {extra.stageTry}
+                              </button>
+
+                              {hasNextModule && (
                                 <button
                                   type="button"
-                                  onClick={() =>
-                                    handleRetryModuleQuiz(moduleKey, mod.quizzes)
-                                  }
-                                  className="rounded border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-200 hover:bg-slate-700"
+                                  onClick={() => {
+                                    const nextIdx = idx + 1;
+                                    setOpenExerciseIdx(nextIdx);
+                                    setLessonStage("watch");
+                                    requestAnimationFrame(() => {
+                                      moduleCardRefs.current[
+                                        nextIdx
+                                      ]?.scrollIntoView({
+                                        behavior: "smooth",
+                                        block: "start",
+                                      });
+                                    });
+                                  }}
+                                  className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-indigo-500"
                                 >
-                                  {extra.retryQuizButton}
+                                  {lang === "ru"
+                                    ? "Следующий модуль →"
+                                    : lang === "en"
+                                    ? "Next module →"
+                                    : "Keyingi modul →"}
                                 </button>
                               )}
                             </div>
                           </div>
-
-                          <p className="text-xs text-slate-400">
-                            {extra.passCriteriaNote(
-                              requiredCorrect,
-                              totalQuestions
-                            )}
-                          </p>
-
-                          <div
-                            className={`rounded-lg border p-3 text-xs leading-relaxed ${
-                              passedThreshold
-                                ? "border-emerald-500/35 bg-emerald-950/25 text-emerald-200"
-                                : "border-indigo-500/30 bg-indigo-950/25 text-indigo-200"
-                            }`}
-                          >
-                            {nextStepMessage}
-                          </div>
-
-                          {mod.quizzes.map((quiz, qIdx) => {
-                            const answerKey = `${moduleKey}-q${qIdx}`;
-                            const chosenOption = selectedAnswers[answerKey];
-                            const hasAnswered = typeof chosenOption === "number";
-                            const isCorrect =
-                              hasAnswered && chosenOption === quiz.correctIndex;
-
-                            return (
-                              <div
-                                key={answerKey}
-                                className="rounded-lg border border-slate-800/90 bg-slate-950/60 p-3.5"
-                              >
-                                <p className="text-xs font-semibold text-indigo-300">
-                                  {qIdx + 1}. {quiz.question[lang]}
-                                </p>
-
-                                <div className="mt-2.5 grid gap-2">
-                                  {quiz.options[lang].map((opt, optIdx) => {
-                                    const isPicked = chosenOption === optIdx;
-                                    return (
-                                      <button
-                                        type="button"
-                                        key={opt}
-                                        onClick={() =>
-                                          handleSelectAnswer(
-                                            moduleKey,
-                                            qIdx,
-                                            optIdx,
-                                            mod.quizzes
-                                          )
-                                        }
-                                        className={`min-h-[44px] rounded-lg border px-3.5 py-2.5 text-left text-xs transition ${
-                                          isPicked
-                                            ? optIdx === quiz.correctIndex
-                                              ? "border-emerald-500 bg-emerald-600/20 text-emerald-100"
-                                              : "border-rose-500 bg-rose-600/20 text-rose-100"
-                                            : "border-slate-800 bg-slate-950/90 text-slate-300 hover:border-slate-700"
-                                        }`}
-                                      >
-                                        {opt}
-                                      </button>
-                                    );
-                                  })}
-                                </div>
-
-                                {hasAnswered && (
-                                  <div
-                                    className={`mt-3 rounded-lg border p-3 text-xs leading-relaxed ${
-                                      isCorrect
-                                        ? "border-emerald-500/40 bg-emerald-950/30 text-emerald-200"
-                                        : "border-amber-500/40 bg-amber-950/30 text-amber-200"
-                                    }`}
-                                  >
-                                    <strong>
-                                      {isCorrect
-                                        ? t.quizCorrectPrefix
-                                        : t.quizIncorrectPrefix}
-                                    </strong>{" "}
-                                    {quiz.explanation[lang]}
-                                  </div>
-                                )}
-                              </div>
-                            );
-                          })}
-                        </div>
+                        )}
                       </div>
                     )}
                   </div>
@@ -2245,7 +2383,6 @@ function RoadmapContent() {
         </div>
       </section>
 
-      {/* Ekran pastida bitta asosiy tugma (Primary CTA) */}
       <div className="sticky bottom-0 z-20 border-t border-slate-800/90 bg-slate-950/95 px-4 py-3 backdrop-blur sm:px-6">
         <div className="mx-auto max-w-4xl">
           <button
