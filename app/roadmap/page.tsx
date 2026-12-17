@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import AuthSyncBar from "@/components/AuthSyncBar";
@@ -49,6 +49,22 @@ type TutorMessageItem = {
   id: string;
   role: "user" | "assistant";
   text: string;
+};
+
+type MissedQuizEntry = {
+  answerKey: string;
+  moduleKey: string;
+  moduleName: string;
+  qIdx: number;
+  quiz: QuizItem;
+  chosenOption: number;
+};
+
+type FlashcardItem = {
+  id: string;
+  front: string;
+  back: string;
+  hint: string;
 };
 
 function getTodayKey(): string {
@@ -216,10 +232,29 @@ function countAnsweredQuestions(
 const extraLabels: Record<
   LangKey,
   {
+    pathTitle: string;
+    youAreHereBadge: string;
+    completedNodeBadge: string;
+    upcomingNodeBadge: string;
+    buildNextLabel: string;
+    primaryCtaStart: (step: number) => string;
+    primaryCtaContinue: (step: number) => string;
+    primaryCtaAllDone: string;
     comparisonTitle: string;
     selfCheckTitle: string;
     videoTitle: string;
     videoPlaceholder: string;
+    flashcardBadge: string;
+    flashcardTitle: string;
+    flashcardSubtitle: string;
+    flashcardFrontLabel: string;
+    flashcardBackLabel: string;
+    flashcardFlipButton: string;
+    flashcardHideButton: string;
+    flashcardPrevButton: string;
+    flashcardNextButton: string;
+    flashcardMasteredButton: string;
+    flashcardMasteredDone: string;
     analyzeBadge: string;
     analyzeTitle: string;
     analyzeSubtitle: string;
@@ -230,6 +265,11 @@ const extraLabels: Record<
     summaryHeading: string;
     keyPointsHeading: string;
     videoQuizHeading: string;
+    reviewBadge: string;
+    reviewTitle: string;
+    reviewSubtitle: string;
+    reviewEmptyText: string;
+    reviewCountBadge: (count: number) => string;
     tutorBadge: string;
     tutorTitle: string;
     tutorSubtitle: string;
@@ -254,11 +294,31 @@ const extraLabels: Record<
   }
 > = {
   uz: {
+    pathTitle: "Mening Yo‘lim",
+    youAreHereBadge: "SIZ SHU YERDASIZ",
+    completedNodeBadge: "BAJARILDI",
+    upcomingNodeBadge: "KEYINGI QADAM",
+    buildNextLabel: "Keyin nima qurasiz:",
+    primaryCtaStart: (step) => `${step}-modulni boshlash`,
+    primaryCtaContinue: (step) => `${step}-modulni davom ettirish`,
+    primaryCtaAllDone: "Yakuniy mini-loyihani yakunlash",
     comparisonTitle: "So‘rovni solishtirish (yomon vs yaxshilangan)",
     selfCheckTitle: "O‘zini tekshirish mezoni",
     videoTitle: "Video dars",
     videoPlaceholder:
       "Ushbu modul uchun video dars havolasi tez orada qo‘shiladi.",
+    flashcardBadge: "Fleskartalar",
+    flashcardTitle: "Asosiy tushunchalarni yodlash",
+    flashcardSubtitle:
+      "Joriy modulning maqsadi, asosiy fikri va mezonlari bo‘yicha qisqa kartalar. Avval javobni o‘ylab ko‘ring, keyin kartani oching.",
+    flashcardFrontLabel: "Savol / Tushuncha",
+    flashcardBackLabel: "Xulosa va misol",
+    flashcardFlipButton: "Javobni ko‘rsatish",
+    flashcardHideButton: "Savolga qaytish",
+    flashcardPrevButton: "← Oldingi",
+    flashcardNextButton: "Keyingi →",
+    flashcardMasteredButton: "Yodladim",
+    flashcardMasteredDone: "✓ Yodlangan",
     analyzeBadge: "YouTube AI Tahlil",
     analyzeTitle: "Video darsdan konspekt va test chiqarish",
     analyzeSubtitle:
@@ -272,6 +332,13 @@ const extraLabels: Record<
     summaryHeading: "Qisqa konspekt",
     keyPointsHeading: "Asosiy xulosalar",
     videoQuizHeading: "Video bo‘yicha mini-test",
+    reviewBadge: "Xato Savollar (Review Queue)",
+    reviewTitle: "Xato javoblarni qayta ishlash",
+    reviewSubtitle:
+      "Testlarda xato belgilangan savollar shu yerda jamlanadi. To‘g‘ri variantni tanlasangiz, savol avtomatik ro‘yxatdan chiqadi.",
+    reviewEmptyText:
+      "Hozircha xato savollar yo‘q — barcha belgilangan savollar to‘g‘ri!",
+    reviewCountBadge: (count) => `${count} ta xato savol`,
     tutorBadge: "AI Tutor (Server)",
     tutorTitle: "Dars bo‘yicha savol-javob",
     tutorSubtitle:
@@ -309,11 +376,31 @@ const extraLabels: Record<
       `Keyingi qadam: Quyidagi ${total} ta savolni belgilang (kamida ${required} ta to‘g‘ri javob kerak). Tanlagan javoblaringiz saqlab boriladi.`,
   },
   ru: {
+    pathTitle: "Мой путь",
+    youAreHereBadge: "ВЫ ЗДЕСЬ",
+    completedNodeBadge: "ГОТОВО",
+    upcomingNodeBadge: "ДАЛЕЕ",
+    buildNextLabel: "Что вы создадите дальше:",
+    primaryCtaStart: (step) => `Начать модуль ${step}`,
+    primaryCtaContinue: (step) => `Продолжить модуль ${step}`,
+    primaryCtaAllDone: "Завершить итоговый мини-проект",
     comparisonTitle: "Сравнение запросов (слабый vs улучшенный)",
     selfCheckTitle: "Критерии самопроверки",
     videoTitle: "Видеоурок",
     videoPlaceholder:
       "Ссылка на видеоурок для этого модуля скоро будет добавлена.",
+    flashcardBadge: "Флешкарточки",
+    flashcardTitle: "Запоминание ключевых понятий",
+    flashcardSubtitle:
+      "Короткие карточки по цели, сути и критериям текущего модуля. Сначала вспомните ответ, затем откройте карточку.",
+    flashcardFrontLabel: "Вопрос / Понятие",
+    flashcardBackLabel: "Суть и пример",
+    flashcardFlipButton: "Показать ответ",
+    flashcardHideButton: "К вопросу",
+    flashcardPrevButton: "← Назад",
+    flashcardNextButton: "Далее →",
+    flashcardMasteredButton: "Запомнил",
+    flashcardMasteredDone: "✓ Запомнено",
     analyzeBadge: "YouTube AI Анализ",
     analyzeTitle: "Конспект и мини-тест по видеоуроку",
     analyzeSubtitle:
@@ -327,6 +414,13 @@ const extraLabels: Record<
     summaryHeading: "Краткий конспект",
     keyPointsHeading: "Ключевые тезисы",
     videoQuizHeading: "Мини-тест по видео",
+    reviewBadge: "Ошибки (Review Queue)",
+    reviewTitle: "Работа над ошибками в тестах",
+    reviewSubtitle:
+      "Здесь собираются вопросы с неверным ответом. Выберите правильный вариант — вопрос автоматически уйдёт из списка ошибок.",
+    reviewEmptyText:
+      "Ошибок пока нет — все отмеченные ответы верные!",
+    reviewCountBadge: (count) => `Ошибок: ${count}`,
     tutorBadge: "AI Tutor (Сервер)",
     tutorTitle: "Вопросы и подсказки по уроку",
     tutorSubtitle:
@@ -364,11 +458,31 @@ const extraLabels: Record<
       `Следующий шаг: Ответьте на ${total} вопросов ниже (нужно минимум ${required} верных). Ваши ответы сохраняются.`,
   },
   en: {
+    pathTitle: "My Path",
+    youAreHereBadge: "YOU ARE HERE",
+    completedNodeBadge: "COMPLETED",
+    upcomingNodeBadge: "UP NEXT",
+    buildNextLabel: "What you’ll build next:",
+    primaryCtaStart: (step) => `Start Module ${step}`,
+    primaryCtaContinue: (step) => `Continue Module ${step}`,
+    primaryCtaAllDone: "Finish Capstone Mini-Project",
     comparisonTitle: "Prompt comparison (weak vs improved)",
     selfCheckTitle: "Self-check criteria",
     videoTitle: "Video lesson",
     videoPlaceholder:
       "A video lesson link for this module will be added soon.",
+    flashcardBadge: "Flashcards",
+    flashcardTitle: "Memorize core concepts",
+    flashcardSubtitle:
+      "Concise cards covering the current module’s goal, core idea, and checks. Recall the answer first, then flip the card.",
+    flashcardFrontLabel: "Prompt / Concept",
+    flashcardBackLabel: "Takeaway & example",
+    flashcardFlipButton: "Show answer",
+    flashcardHideButton: "Show prompt",
+    flashcardPrevButton: "← Previous",
+    flashcardNextButton: "Next →",
+    flashcardMasteredButton: "Got it",
+    flashcardMasteredDone: "✓ Mastered",
     analyzeBadge: "YouTube AI Analysis",
     analyzeTitle: "Summary & mini-quiz from the video lesson",
     analyzeSubtitle:
@@ -382,6 +496,13 @@ const extraLabels: Record<
     summaryHeading: "Concise summary",
     keyPointsHeading: "Key takeaways",
     videoQuizHeading: "Video mini-quiz",
+    reviewBadge: "Mistakes (Review Queue)",
+    reviewTitle: "Review missed quiz questions",
+    reviewSubtitle:
+      "Questions you answered incorrectly appear here. Pick the right option to clear them from your review queue.",
+    reviewEmptyText:
+      "No missed questions right now — every answered item is correct!",
+    reviewCountBadge: (count) => `${count} missed`,
     tutorBadge: "AI Tutor (Server)",
     tutorTitle: "Lesson Q&A and guidance",
     tutorSubtitle:
@@ -441,6 +562,10 @@ function RoadmapContent() {
   );
   const [moduleNotice, setModuleNotice] = useState("");
 
+  const [cardIndex, setCardIndex] = useState(0);
+  const [cardFlipped, setCardFlipped] = useState(false);
+  const [masteredCards, setMasteredCards] = useState<string[]>([]);
+
   const [customVideoUrl, setCustomVideoUrl] = useState("");
   const [manualTranscript, setManualTranscript] = useState("");
   const [analysisLoading, setAnalysisLoading] = useState(false);
@@ -465,6 +590,9 @@ function RoadmapContent() {
   const [projectContent, setProjectContent] = useState("");
   const [projectSaved, setProjectSaved] = useState(false);
   const [projectCopied, setProjectCopied] = useState(false);
+
+  const moduleCardRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const capstoneRef = useRef<HTMLDivElement | null>(null);
 
   const t = uiDictionaries[lang];
   const extra = extraLabels[lang];
@@ -635,21 +763,125 @@ function RoadmapContent() {
   }, [goal, applyCapstoneForGoal]);
 
   const current = roadmaps[goal];
+
+  const firstIncompleteIdx = current.modules.findIndex(
+    (_, idx) => !completedIds.includes(`${goal}-${idx}`)
+  );
+  const currentModuleIdx = firstIncompleteIdx === -1 ? 0 : firstIncompleteIdx;
+  const allModulesCompleted = firstIncompleteIdx === -1;
+
   const activeModule =
     openExerciseIdx !== null && current.modules[openExerciseIdx]
       ? current.modules[openExerciseIdx]
-      : current.modules[0];
+      : current.modules[currentModuleIdx] || current.modules[0];
+
+  const flashcards: FlashcardItem[] = activeModule
+    ? [
+        {
+          id: `${goal}-${activeModule.stepNumber}-objective`,
+          front:
+            lang === "ru"
+              ? `Главная цель модуля «${activeModule.name[lang]}»`
+              : lang === "en"
+              ? `Core objective of «${activeModule.name[lang]}»`
+              : `«${activeModule.name[lang]}» modulining asosiy maqsadi nima?`,
+          back: activeModule.objective[lang],
+          hint: activeModule.name[lang],
+        },
+        {
+          id: `${goal}-${activeModule.stepNumber}-lesson`,
+          front:
+            lang === "ru"
+              ? `Ключевая идея урока: ${activeModule.name[lang]}`
+              : lang === "en"
+              ? `Key lesson concept: ${activeModule.name[lang]}`
+              : `Darsning asosiy g‘oyasi nimadan iborat?`,
+          back: activeModule.lesson[lang],
+          hint: activeModule.practiceExercise[lang],
+        },
+        {
+          id: `${goal}-${activeModule.stepNumber}-example`,
+          front:
+            lang === "ru"
+              ? `Практический пример в этом модуле`
+              : lang === "en"
+              ? `Practical example in this module`
+              : `Ushbu modul bo‘yicha amaliy misol qanday ishlaydi?`,
+          back: activeModule.example[lang],
+          hint: activeModule.badVsGoodPrompt.good[lang],
+        },
+        ...activeModule.selfCheckCriteria[lang].map((criterion, cIdx) => ({
+          id: `${goal}-${activeModule.stepNumber}-check-${cIdx}`,
+          front:
+            lang === "ru"
+              ? `Как проверить себя: ${criterion}`
+              : lang === "en"
+              ? `Self-check point: ${criterion}`
+              : `O‘zini tekshirish: ${criterion}`,
+          back: activeModule.task[lang],
+          hint: activeModule.exerciseTip[lang],
+        })),
+      ]
+    : [];
+
+  useEffect(() => {
+    setCardIndex(0);
+    setCardFlipped(false);
+  }, [goal, activeModule?.stepNumber]);
+
+  const safeCardIndex =
+    flashcards.length > 0 ? Math.min(cardIndex, flashcards.length - 1) : 0;
+  const currentCard = flashcards[safeCardIndex] || null;
+  const isCurrentCardMastered = currentCard
+    ? masteredCards.includes(currentCard.id)
+    : false;
+
+  const missedEntries: MissedQuizEntry[] = [];
+  current.modules.forEach((mod, mIdx) => {
+    const moduleKey = `${goal}-${mIdx}`;
+    mod.quizzes.forEach((quiz, qIdx) => {
+      const answerKey = `${moduleKey}-q${qIdx}`;
+      const chosen = selectedAnswers[answerKey];
+      if (typeof chosen === "number" && chosen !== quiz.correctIndex) {
+        missedEntries.push({
+          answerKey,
+          moduleKey,
+          moduleName: mod.name[lang],
+          qIdx,
+          quiz,
+          chosenOption: chosen,
+        });
+      }
+    });
+  });
 
   const latestAssistantReply =
     [...tutorHistory].reverse().find((m) => m.role === "assistant")?.text || "";
+
+  const handlePrimaryCtaClick = () => {
+    if (allModulesCompleted) {
+      capstoneRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
+      return;
+    }
+
+    setOpenExerciseIdx(currentModuleIdx);
+    requestAnimationFrame(() => {
+      moduleCardRefs.current[currentModuleIdx]?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    });
+  };
 
   const handleAnalyzeVideo = async () => {
     setAnalysisError("");
     setAnalysisLoading(true);
     setVideoQuizChoices({});
 
-    const targetUrl =
-      customVideoUrl.trim() || activeModule?.videoUrl || "";
+    const targetUrl = customVideoUrl.trim() || activeModule?.videoUrl || "";
 
     try {
       const res = await fetch("/api/youtube-analyze", {
@@ -723,7 +955,7 @@ function RoadmapContent() {
         recordDailyActivity();
       }
     } catch {
-      setTutorError("Server bilan bog‘lanishda xatolik yuz berdi.");
+      setTutorError("Server bilan bog‘lanishda xato yuz berdi.");
     } finally {
       setTutorLoading(false);
     }
@@ -879,6 +1111,7 @@ function RoadmapContent() {
   const handleResetProgress = () => {
     setCompletedIds([]);
     setSelectedAnswers({});
+    setMasteredCards([]);
     setModuleNotice("");
     setProjectTitle("");
     setProjectContent("");
@@ -945,6 +1178,17 @@ function RoadmapContent() {
     writeQuizAnswersMap(nextAnswers);
   };
 
+  const handleMarkCardMastered = (cardId: string) => {
+    setMasteredCards((prev) =>
+      prev.includes(cardId) ? prev : [...prev, cardId]
+    );
+    recordDailyActivity();
+    if (flashcards.length > 1) {
+      setCardFlipped(false);
+      setCardIndex((prev) => (prev + 1) % flashcards.length);
+    }
+  };
+
   const handleLoadTemplate = () => {
     setProjectTitle(
       projectType === "weekly-plan"
@@ -988,15 +1232,25 @@ function RoadmapContent() {
   const currentCompletedCount = current.modules.filter((_, idx) =>
     completedIds.includes(`${goal}-${idx}`)
   ).length;
+  const progressPercent = Math.round(
+    (currentCompletedCount / Math.max(1, current.modules.length)) * 100
+  );
+
+  const currentStepNumber = current.modules[currentModuleIdx]?.stepNumber ?? 1;
+  const primaryCtaLabel = allModulesCompleted
+    ? extra.primaryCtaAllDone
+    : currentCompletedCount > 0
+    ? extra.primaryCtaContinue(currentStepNumber)
+    : extra.primaryCtaStart(currentStepNumber);
 
   return (
-    <main className="min-h-screen bg-slate-950 text-white">
-      <header className="border-b border-slate-800 px-6 py-4">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3">
-          <Link href="/" className="text-xl font-bold tracking-tight">
+    <main className="min-h-screen bg-slate-950 pb-28 text-white">
+      <header className="border-b border-slate-800 px-4 py-3.5 sm:px-6 sm:py-4">
+        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3">
+          <Link href="/" className="text-lg font-bold tracking-tight sm:text-xl">
             AI <span className="text-indigo-400">Academy</span>
           </Link>
-          <div className="flex flex-wrap items-center gap-4 text-sm">
+          <div className="flex flex-wrap items-center gap-3 text-xs sm:gap-4 sm:text-sm">
             <Link href="/assessment" className="text-slate-300 hover:text-white">
               {t.assessmentLink}
             </Link>
@@ -1023,14 +1277,19 @@ function RoadmapContent() {
         </div>
       </header>
 
-      <section className="mx-auto max-w-4xl px-6 py-14">
+      <section className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
         <AuthSyncBar onCloudLoaded={handleCloudLoaded} />
 
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <span className="inline-block rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3.5 py-1 text-xs font-medium text-indigo-300">
-            {t.badge}
-          </span>
-          <div className="flex flex-wrap items-center gap-4 text-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <span className="inline-block rounded-full border border-indigo-500/35 bg-indigo-500/15 px-3.5 py-1 text-xs font-semibold text-indigo-200">
+              {extra.pathTitle}
+            </span>
+            <span className="inline-block rounded-full border border-slate-800 bg-slate-900 px-3 py-1 text-xs text-slate-300">
+              {t.badge}
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center gap-3 text-xs sm:text-sm">
             <Link
               href="/assessment"
               className="text-indigo-300 transition hover:text-indigo-200"
@@ -1047,31 +1306,37 @@ function RoadmapContent() {
           </div>
         </div>
 
-        <h1 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">
+        <h1 className="mt-4 text-2xl font-extrabold tracking-tight sm:text-4xl">
           {current.title[lang]}
         </h1>
-        <p className="mt-3 leading-relaxed text-slate-400">
+        <p className="mt-2.5 text-sm leading-relaxed text-slate-400 sm:text-base">
           {current.subtitle[lang]}
         </p>
 
-        <div className="mt-5 flex flex-wrap items-center gap-3">
-          <div className="inline-block rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-2.5 text-xs text-slate-300">
-            {t.levelPrefix}{" "}
-            <span className="font-semibold text-white">
-              {levelLabels[level][lang]}
+        <div className="mt-5 rounded-2xl border border-slate-800 bg-slate-900/75 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="text-slate-300">
+              {t.levelPrefix}{" "}
+              <strong className="text-white">{levelLabels[level][lang]}</strong>
+            </span>
+            <span className="font-semibold text-indigo-300">
+              {t.completedPrefix} {currentCompletedCount} /{" "}
+              {current.modules.length} {t.modulesUnit} ({progressPercent}%)
+            </span>
+            <span className="rounded-lg border border-amber-500/35 bg-amber-500/10 px-2.5 py-1 font-semibold text-amber-200">
+              🔥 {streak.count}{" "}
+              {lang === "ru"
+                ? "дн. подряд"
+                : lang === "en"
+                ? "day streak"
+                : "kun ketma-ket"}
             </span>
           </div>
-          <div className="inline-block rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-4 py-2.5 text-xs font-semibold text-indigo-200">
-            {t.completedPrefix} {currentCompletedCount} / {current.modules.length}{" "}
-            {t.modulesUnit}
-          </div>
-          <div className="inline-block rounded-xl border border-amber-500/35 bg-amber-500/10 px-4 py-2.5 text-xs font-semibold text-amber-200">
-            🔥 {streak.count}{" "}
-            {lang === "ru"
-              ? "дн. подряд"
-              : lang === "en"
-              ? "day streak"
-              : "kun ketma-ket"}
+          <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-800">
+            <div
+              className="h-full rounded-full bg-indigo-500 transition-all duration-300"
+              style={{ width: `${progressPercent}%` }}
+            />
           </div>
         </div>
 
@@ -1081,301 +1346,522 @@ function RoadmapContent() {
           </div>
         )}
 
-        <div className="mt-8 grid gap-4">
-          {current.modules.map((mod, idx) => {
-            const moduleKey = `${goal}-${idx}`;
-            const isDone = completedIds.includes(moduleKey);
-            const isExerciseOpen = openExerciseIdx === idx;
-            const totalQuestions = mod.quizzes.length;
-            const requiredCorrect = getRequiredCorrectCount(totalQuestions);
-            const correctCount = countCorrectAnswers(
-              moduleKey,
-              mod.quizzes,
-              selectedAnswers
-            );
-            const answeredCount = countAnsweredQuestions(
-              moduleKey,
-              mod.quizzes,
-              selectedAnswers
-            );
-            const passedThreshold = correctCount >= requiredCorrect;
-            const hasNextModule = idx < current.modules.length - 1;
-            const neededMore = Math.max(0, requiredCorrect - correctCount);
-            const embedUrl = getYouTubeEmbedUrl(mod.videoUrl);
+        {/* Vertikal yo'nalish chizig'i ("My Path") */}
+        <div className="relative mt-8 pl-8 sm:pl-10">
+          <div
+            aria-hidden="true"
+            className="absolute bottom-4 left-3 top-3 w-0.5 bg-gradient-to-b from-emerald-500/70 via-indigo-500 to-slate-800 sm:left-4"
+          />
 
-            let nextStepMessage = extra.nextStepNotStarted(
-              requiredCorrect,
-              totalQuestions
-            );
-            if (passedThreshold) {
-              nextStepMessage = extra.nextStepPassedAllAnswered(hasNextModule);
-            } else if (answeredCount >= totalQuestions && totalQuestions > 0) {
-              nextStepMessage = extra.nextStepAllAnsweredNotPassed(neededMore);
-            } else if (answeredCount > 0) {
-              nextStepMessage = extra.nextStepPartialAnswered(
-                answeredCount,
-                totalQuestions,
-                neededMore
+          <div className="space-y-5">
+            {current.modules.map((mod, idx) => {
+              const moduleKey = `${goal}-${idx}`;
+              const isDone = completedIds.includes(moduleKey);
+              const isCurrentNode = !allModulesCompleted && idx === currentModuleIdx;
+              const isExerciseOpen = openExerciseIdx === idx;
+              const totalQuestions = mod.quizzes.length;
+              const requiredCorrect = getRequiredCorrectCount(totalQuestions);
+              const correctCount = countCorrectAnswers(
+                moduleKey,
+                mod.quizzes,
+                selectedAnswers
               );
-            }
+              const answeredCount = countAnsweredQuestions(
+                moduleKey,
+                mod.quizzes,
+                selectedAnswers
+              );
+              const passedThreshold = correctCount >= requiredCorrect;
+              const hasNextModule = idx < current.modules.length - 1;
+              const neededMore = Math.max(0, requiredCorrect - correctCount);
+              const embedUrl = getYouTubeEmbedUrl(mod.videoUrl);
 
-            return (
-              <div
-                key={`${goal}-${mod.stepNumber}`}
-                className={`rounded-2xl border p-6 transition ${
-                  isDone
-                    ? "border-emerald-500/40 bg-emerald-950/20"
-                    : "border-slate-800 bg-slate-900/60 hover:border-slate-700"
-                }`}
-              >
-                <div className="flex flex-wrap items-center justify-between gap-3">
+              let nextStepMessage = extra.nextStepNotStarted(
+                requiredCorrect,
+                totalQuestions
+              );
+              if (passedThreshold) {
+                nextStepMessage = extra.nextStepPassedAllAnswered(hasNextModule);
+              } else if (answeredCount >= totalQuestions && totalQuestions > 0) {
+                nextStepMessage = extra.nextStepAllAnsweredNotPassed(neededMore);
+              } else if (answeredCount > 0) {
+                nextStepMessage = extra.nextStepPartialAnswered(
+                  answeredCount,
+                  totalQuestions,
+                  neededMore
+                );
+              }
+
+              return (
+                <div
+                  key={`${goal}-${mod.stepNumber}`}
+                  ref={(el) => {
+                    moduleCardRefs.current[idx] = el;
+                  }}
+                  className="relative"
+                >
+                  {/* Yo'l chizig'idagi tugun (Node) */}
                   <span
-                    className={`text-xs font-semibold uppercase tracking-wider ${
-                      isDone ? "text-emerald-400" : "text-indigo-400"
+                    aria-hidden="true"
+                    className={`absolute -left-8 top-6 flex h-6 w-6 items-center justify-center rounded-full border-2 text-[11px] font-bold sm:-left-10 sm:h-8 sm:w-8 sm:text-xs ${
+                      isDone
+                        ? "border-emerald-400 bg-emerald-500 text-slate-950"
+                        : isCurrentNode
+                        ? "border-indigo-300 bg-indigo-600 text-white ring-4 ring-indigo-500/25"
+                        : "border-slate-700 bg-slate-900 text-slate-400"
                     }`}
                   >
-                    {mod.stepNumber}-{t.modulePrefix}{" "}
-                    {isDone ? t.completedBadge : ""}
+                    {isDone ? "✓" : mod.stepNumber}
                   </span>
 
-                  <div className="flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setOpenExerciseIdx(isExerciseOpen ? null : idx)
-                      }
-                      className="rounded-lg border border-indigo-500/40 bg-indigo-500/10 px-3 py-1.5 text-xs font-semibold text-indigo-200 transition hover:bg-indigo-500/20"
-                    >
-                      {isExerciseOpen
-                        ? t.closeDetailsButton
-                        : t.openDetailsButton}
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() =>
-                        toggleModule(
-                          moduleKey,
-                          passedThreshold || totalQuestions === 0,
-                          requiredCorrect,
-                          totalQuestions
-                        )
-                      }
-                      className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
-                        isDone
-                          ? "bg-emerald-600 text-white hover:bg-emerald-500"
-                          : "border border-slate-700 bg-slate-800/80 text-slate-200 hover:border-indigo-500 hover:text-white"
-                      }`}
-                    >
-                      {isDone ? t.markedCompletedButton : t.markCompletedButton}
-                    </button>
-                  </div>
-                </div>
-
-                <h2 className="mt-2 text-xl font-bold text-white">
-                  {mod.name[lang]}
-                </h2>
-                <p className="mt-2 rounded-lg border border-slate-800/80 bg-slate-950/50 px-3.5 py-2 text-xs leading-relaxed text-indigo-200 sm:text-sm">
-                  <strong>{t.objectiveLabel}</strong> {mod.objective[lang]}
-                </p>
-                <p className="mt-2.5 text-sm leading-relaxed text-slate-300">
-                  <strong>{t.lessonLabel}</strong> {mod.lesson[lang]}
-                </p>
-
-                <div className="mt-3 grid gap-2 rounded-xl border border-slate-800/90 bg-slate-950/60 p-3.5 text-xs sm:grid-cols-2">
-                  <div className="rounded-lg border border-rose-500/20 bg-rose-950/15 p-3 text-rose-200">
-                    {mod.badVsGoodPrompt.bad[lang]}
-                  </div>
-                  <div className="rounded-lg border border-emerald-500/25 bg-emerald-950/15 p-3 text-emerald-200">
-                    {mod.badVsGoodPrompt.good[lang]}
-                  </div>
-                </div>
-
-                <p className="mt-2.5 text-sm leading-relaxed text-slate-300">
-                  <strong>{t.exampleLabel}</strong> {mod.example[lang]}
-                </p>
-                <p className="mt-2 text-sm leading-relaxed text-slate-300">
-                  <strong>{t.practiceLabel}</strong> {mod.practiceExercise[lang]}
-                </p>
-                <p className="mt-2 text-sm leading-relaxed text-slate-300">
-                  <strong>{t.taskLabel}</strong> {mod.task[lang]}
-                </p>
-
-                <div className="mt-3 rounded-xl border border-slate-800/80 bg-slate-950/50 p-3.5 text-xs text-slate-300">
-                  <p className="font-semibold text-indigo-300">
-                    {extra.selfCheckTitle}
-                  </p>
-                  <ul className="mt-1.5 space-y-1">
-                    {mod.selfCheckCriteria[lang].map((criterion) => (
-                      <li key={criterion}>• {criterion}</li>
-                    ))}
-                  </ul>
-                </div>
-
-                {isExerciseOpen && (
-                  <div className="mt-4 space-y-4 rounded-xl border border-slate-800 bg-slate-950/80 p-4 text-sm">
-                    <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-3.5">
-                      <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-indigo-300">
-                        {extra.videoTitle}
-                      </p>
-                      {embedUrl ? (
-                        <div className="aspect-video w-full overflow-hidden rounded-lg border border-slate-800">
-                          <iframe
-                            src={embedUrl}
-                            title={mod.name[lang]}
-                            className="h-full w-full"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                            allowFullScreen
-                          />
-                        </div>
-                      ) : (
-                        <p className="text-xs text-slate-400">
-                          {extra.videoPlaceholder}
-                        </p>
-                      )}
-                    </div>
-
-                    <p className="text-slate-300">
-                      <strong className="text-indigo-300">
-                        {t.exerciseTipLabel}
-                      </strong>{" "}
-                      {mod.exerciseTip[lang]}
-                    </p>
-
-                    <div className="rounded-lg border border-slate-800 bg-slate-900/90 p-3">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-semibold text-slate-400">
-                          {t.samplePromptLabel}
+                  <div
+                    className={`rounded-2xl border p-4 transition sm:p-6 ${
+                      isCurrentNode
+                        ? "border-indigo-400/70 bg-slate-900/95 shadow-lg shadow-indigo-950/40"
+                        : isDone
+                        ? "border-emerald-500/35 bg-emerald-950/15"
+                        : "border-slate-800 bg-slate-900/55 hover:border-slate-700"
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span
+                          className={`text-xs font-semibold uppercase tracking-wider ${
+                            isDone
+                              ? "text-emerald-400"
+                              : isCurrentNode
+                              ? "text-indigo-300"
+                              : "text-slate-400"
+                          }`}
+                        >
+                          {mod.stepNumber}-{t.modulePrefix}
                         </span>
+                        {isCurrentNode && (
+                          <span className="rounded-full bg-indigo-500/20 px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-indigo-200">
+                            {extra.youAreHereBadge}
+                          </span>
+                        )}
+                        {isDone && (
+                          <span className="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
+                            {extra.completedNodeBadge}
+                          </span>
+                        )}
+                        {!isDone && !isCurrentNode && (
+                          <span className="rounded-full bg-slate-800 px-2.5 py-0.5 text-[11px] font-medium text-slate-400">
+                            {extra.upcomingNodeBadge}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2">
                         <button
                           type="button"
                           onClick={() =>
-                            handleCopyPrompt(mod.samplePrompt[lang], idx)
+                            setOpenExerciseIdx(isExerciseOpen ? null : idx)
                           }
-                          className="rounded bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-200 hover:bg-slate-700"
+                          className="rounded-lg border border-indigo-500/40 bg-indigo-500/10 px-3 py-1.5 text-xs font-semibold text-indigo-200 transition hover:bg-indigo-500/20"
                         >
-                          {copiedIdx === idx ? t.copiedButton : t.copyButton}
+                          {isExerciseOpen
+                            ? t.closeDetailsButton
+                            : t.openDetailsButton}
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            toggleModule(
+                              moduleKey,
+                              passedThreshold || totalQuestions === 0,
+                              requiredCorrect,
+                              totalQuestions
+                            )
+                          }
+                          className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
+                            isDone
+                              ? "bg-emerald-600 text-white hover:bg-emerald-500"
+                              : "border border-slate-700 bg-slate-800/80 text-slate-200 hover:border-indigo-500 hover:text-white"
+                          }`}
+                        >
+                          {isDone
+                            ? t.markedCompletedButton
+                            : t.markCompletedButton}
                         </button>
                       </div>
-                      <p className="mt-2 font-mono text-xs leading-relaxed text-indigo-100">
-                        {mod.samplePrompt[lang]}
-                      </p>
                     </div>
 
-                    <div className="space-y-4 rounded-lg border border-slate-800 bg-slate-900/70 p-4">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <p className="text-xs font-semibold uppercase tracking-wider text-indigo-300">
-                          {t.quizTitle}
+                    <h2 className="mt-2.5 text-lg font-bold text-white sm:text-xl">
+                      {mod.name[lang]}
+                    </h2>
+
+                    <div className="mt-2.5 rounded-xl border border-indigo-500/20 bg-indigo-950/20 px-3.5 py-2.5 text-xs leading-relaxed text-indigo-100 sm:text-sm">
+                      <span className="font-semibold text-indigo-300">
+                        {extra.buildNextLabel}{" "}
+                      </span>
+                      {mod.task[lang]}
+                    </div>
+
+                    <p className="mt-2.5 text-xs leading-relaxed text-slate-300 sm:text-sm">
+                      <strong>{t.objectiveLabel}</strong> {mod.objective[lang]}
+                    </p>
+                    <p className="mt-2 text-xs leading-relaxed text-slate-300 sm:text-sm">
+                      <strong>{t.lessonLabel}</strong> {mod.lesson[lang]}
+                    </p>
+
+                    <div className="mt-3 grid gap-2 rounded-xl border border-slate-800/90 bg-slate-950/60 p-3 text-xs sm:grid-cols-2 sm:p-3.5">
+                      <div className="rounded-lg border border-rose-500/20 bg-rose-950/15 p-3 text-rose-200">
+                        {mod.badVsGoodPrompt.bad[lang]}
+                      </div>
+                      <div className="rounded-lg border border-emerald-500/25 bg-emerald-950/15 p-3 text-emerald-200">
+                        {mod.badVsGoodPrompt.good[lang]}
+                      </div>
+                    </div>
+
+                    <p className="mt-2.5 text-xs leading-relaxed text-slate-300 sm:text-sm">
+                      <strong>{t.exampleLabel}</strong> {mod.example[lang]}
+                    </p>
+                    <p className="mt-2 text-xs leading-relaxed text-slate-300 sm:text-sm">
+                      <strong>{t.practiceLabel}</strong>{" "}
+                      {mod.practiceExercise[lang]}
+                    </p>
+
+                    <div className="mt-3 rounded-xl border border-slate-800/80 bg-slate-950/50 p-3.5 text-xs text-slate-300">
+                      <p className="font-semibold text-indigo-300">
+                        {extra.selfCheckTitle}
+                      </p>
+                      <ul className="mt-1.5 space-y-1">
+                        {mod.selfCheckCriteria[lang].map((criterion) => (
+                          <li key={criterion}>• {criterion}</li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    {isExerciseOpen && (
+                      <div className="mt-4 space-y-4 rounded-xl border border-slate-800 bg-slate-950/80 p-3.5 text-sm sm:p-4">
+                        <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-3.5">
+                          <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-indigo-300">
+                            {extra.videoTitle}
+                          </p>
+                          {embedUrl ? (
+                            <div className="aspect-video w-full overflow-hidden rounded-lg border border-slate-800">
+                              <iframe
+                                src={embedUrl}
+                                title={mod.name[lang]}
+                                className="h-full w-full"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                allowFullScreen
+                              />
+                            </div>
+                          ) : (
+                            <p className="text-xs text-slate-400">
+                              {extra.videoPlaceholder}
+                            </p>
+                          )}
+                        </div>
+
+                        <p className="text-xs leading-relaxed text-slate-300 sm:text-sm">
+                          <strong className="text-indigo-300">
+                            {t.exerciseTipLabel}
+                          </strong>{" "}
+                          {mod.exerciseTip[lang]}
                         </p>
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-xs font-medium text-slate-300">
-                            {extra.scoreStatus(
-                              correctCount,
-                              totalQuestions,
-                              passedThreshold
-                            )}
-                          </span>
-                          {answeredCount > 0 && (
+
+                        <div className="rounded-lg border border-slate-800 bg-slate-900/90 p-3">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-semibold text-slate-400">
+                              {t.samplePromptLabel}
+                            </span>
                             <button
                               type="button"
                               onClick={() =>
-                                handleRetryModuleQuiz(moduleKey, mod.quizzes)
+                                handleCopyPrompt(mod.samplePrompt[lang], idx)
                               }
-                              className="rounded border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-200 hover:bg-slate-700"
+                              className="rounded bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-200 hover:bg-slate-700"
                             >
-                              {extra.retryQuizButton}
+                              {copiedIdx === idx ? t.copiedButton : t.copyButton}
                             </button>
-                          )}
+                          </div>
+                          <p className="mt-2 font-mono text-xs leading-relaxed text-indigo-100">
+                            {mod.samplePrompt[lang]}
+                          </p>
                         </div>
-                      </div>
 
-                      <p className="text-xs text-slate-400">
-                        {extra.passCriteriaNote(requiredCorrect, totalQuestions)}
-                      </p>
-
-                      <div
-                        className={`rounded-lg border p-3 text-xs leading-relaxed ${
-                          passedThreshold
-                            ? "border-emerald-500/35 bg-emerald-950/25 text-emerald-200"
-                            : "border-indigo-500/30 bg-indigo-950/25 text-indigo-200"
-                        }`}
-                      >
-                        {nextStepMessage}
-                      </div>
-
-                      {mod.quizzes.map((quiz, qIdx) => {
-                        const answerKey = `${moduleKey}-q${qIdx}`;
-                        const chosenOption = selectedAnswers[answerKey];
-                        const hasAnswered = typeof chosenOption === "number";
-                        const isCorrect =
-                          hasAnswered && chosenOption === quiz.correctIndex;
-
-                        return (
-                          <div
-                            key={answerKey}
-                            className="rounded-lg border border-slate-800/90 bg-slate-950/60 p-3.5"
-                          >
-                            <p className="text-xs font-semibold text-indigo-300">
-                              {qIdx + 1}. {quiz.question[lang]}
+                        <div className="space-y-4 rounded-lg border border-slate-800 bg-slate-900/70 p-3.5 sm:p-4">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <p className="text-xs font-semibold uppercase tracking-wider text-indigo-300">
+                              {t.quizTitle}
                             </p>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="text-xs font-medium text-slate-300">
+                                {extra.scoreStatus(
+                                  correctCount,
+                                  totalQuestions,
+                                  passedThreshold
+                                )}
+                              </span>
+                              {answeredCount > 0 && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    handleRetryModuleQuiz(moduleKey, mod.quizzes)
+                                  }
+                                  className="rounded border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-200 hover:bg-slate-700"
+                                >
+                                  {extra.retryQuizButton}
+                                </button>
+                              )}
+                            </div>
+                          </div>
 
-                            <div className="mt-2.5 grid gap-2">
-                              {quiz.options[lang].map((opt, optIdx) => {
-                                const isPicked = chosenOption === optIdx;
-                                return (
-                                  <button
-                                    type="button"
-                                    key={opt}
-                                    onClick={() =>
-                                      handleSelectAnswer(
-                                        moduleKey,
-                                        qIdx,
-                                        optIdx,
-                                        mod.quizzes
-                                      )
-                                    }
-                                    className={`rounded-lg border px-3.5 py-2.5 text-left text-xs transition ${
-                                      isPicked
-                                        ? optIdx === quiz.correctIndex
-                                          ? "border-emerald-500 bg-emerald-600/20 text-emerald-100"
-                                          : "border-rose-500 bg-rose-600/20 text-rose-100"
-                                        : "border-slate-800 bg-slate-950/90 text-slate-300 hover:border-slate-700"
+                          <p className="text-xs text-slate-400">
+                            {extra.passCriteriaNote(
+                              requiredCorrect,
+                              totalQuestions
+                            )}
+                          </p>
+
+                          <div
+                            className={`rounded-lg border p-3 text-xs leading-relaxed ${
+                              passedThreshold
+                                ? "border-emerald-500/35 bg-emerald-950/25 text-emerald-200"
+                                : "border-indigo-500/30 bg-indigo-950/25 text-indigo-200"
+                            }`}
+                          >
+                            {nextStepMessage}
+                          </div>
+
+                          {mod.quizzes.map((quiz, qIdx) => {
+                            const answerKey = `${moduleKey}-q${qIdx}`;
+                            const chosenOption = selectedAnswers[answerKey];
+                            const hasAnswered = typeof chosenOption === "number";
+                            const isCorrect =
+                              hasAnswered && chosenOption === quiz.correctIndex;
+
+                            return (
+                              <div
+                                key={answerKey}
+                                className="rounded-lg border border-slate-800/90 bg-slate-950/60 p-3.5"
+                              >
+                                <p className="text-xs font-semibold text-indigo-300">
+                                  {qIdx + 1}. {quiz.question[lang]}
+                                </p>
+
+                                <div className="mt-2.5 grid gap-2">
+                                  {quiz.options[lang].map((opt, optIdx) => {
+                                    const isPicked = chosenOption === optIdx;
+                                    return (
+                                      <button
+                                        type="button"
+                                        key={opt}
+                                        onClick={() =>
+                                          handleSelectAnswer(
+                                            moduleKey,
+                                            qIdx,
+                                            optIdx,
+                                            mod.quizzes
+                                          )
+                                        }
+                                        className={`min-h-[44px] rounded-lg border px-3.5 py-2.5 text-left text-xs transition ${
+                                          isPicked
+                                            ? optIdx === quiz.correctIndex
+                                              ? "border-emerald-500 bg-emerald-600/20 text-emerald-100"
+                                              : "border-rose-500 bg-rose-600/20 text-rose-100"
+                                            : "border-slate-800 bg-slate-950/90 text-slate-300 hover:border-slate-700"
+                                        }`}
+                                      >
+                                        {opt}
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+
+                                {hasAnswered && (
+                                  <div
+                                    className={`mt-3 rounded-lg border p-3 text-xs leading-relaxed ${
+                                      isCorrect
+                                        ? "border-emerald-500/40 bg-emerald-950/30 text-emerald-200"
+                                        : "border-amber-500/40 bg-amber-950/30 text-amber-200"
                                     }`}
                                   >
-                                    {opt}
-                                  </button>
-                                );
-                              })}
-                            </div>
-
-                            {hasAnswered && (
-                              <div
-                                className={`mt-3 rounded-lg border p-3 text-xs leading-relaxed ${
-                                  isCorrect
-                                    ? "border-emerald-500/40 bg-emerald-950/30 text-emerald-200"
-                                    : "border-amber-500/40 bg-amber-950/30 text-amber-200"
-                                }`}
-                              >
-                                <strong>
-                                  {isCorrect
-                                    ? t.quizCorrectPrefix
-                                    : t.quizIncorrectPrefix}
-                                </strong>{" "}
-                                {quiz.explanation[lang]}
+                                    <strong>
+                                      {isCorrect
+                                        ? t.quizCorrectPrefix
+                                        : t.quizIncorrectPrefix}
+                                    </strong>{" "}
+                                    {quiz.explanation[lang]}
+                                  </div>
+                                )}
                               </div>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
                   </div>
-                )}
-              </div>
-            );
-          })}
+                </div>
+              );
+            })}
+          </div>
         </div>
 
-        <div className="mt-10 rounded-2xl border border-indigo-500/35 bg-slate-900/75 p-6 sm:p-8">
+        {currentCard && (
+          <div className="mt-10 rounded-2xl border border-indigo-500/35 bg-slate-900/75 p-5 sm:p-8">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="rounded-md bg-indigo-500/15 px-2.5 py-1 text-xs font-semibold text-indigo-300">
+                {extra.flashcardBadge}
+              </span>
+              <span className="text-xs font-medium text-slate-300">
+                {safeCardIndex + 1} / {flashcards.length} •{" "}
+                {extra.tutorModuleContext(
+                  activeModule?.name[lang] || current.title[lang]
+                )}
+              </span>
+            </div>
+
+            <h2 className="mt-2 text-xl font-bold text-white sm:text-2xl">
+              {extra.flashcardTitle}
+            </h2>
+            <p className="mt-1.5 text-xs leading-relaxed text-slate-300 sm:text-sm">
+              {extra.flashcardSubtitle}
+            </p>
+
+            <div className="mt-4 rounded-2xl border border-slate-800 bg-slate-950/90 p-5">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-indigo-300">
+                {cardFlipped
+                  ? extra.flashcardBackLabel
+                  : extra.flashcardFrontLabel}
+              </p>
+              <p className="mt-2.5 text-sm font-semibold leading-relaxed text-white sm:text-base">
+                {cardFlipped ? currentCard.back : currentCard.front}
+              </p>
+              <p className="mt-3 text-xs text-slate-400">
+                💡 {currentCard.hint}
+              </p>
+            </div>
+
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCardFlipped(false);
+                    setCardIndex((prev) =>
+                      prev === 0 ? flashcards.length - 1 : prev - 1
+                    );
+                  }}
+                  className="rounded-xl border border-slate-700 bg-slate-800/80 px-3.5 py-2 text-xs font-semibold text-slate-200 transition hover:border-slate-600 hover:text-white"
+                >
+                  {extra.flashcardPrevButton}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCardFlipped((prev) => !prev)}
+                  className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-indigo-500"
+                >
+                  {cardFlipped
+                    ? extra.flashcardHideButton
+                    : extra.flashcardFlipButton}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCardFlipped(false);
+                    setCardIndex((prev) => (prev + 1) % flashcards.length);
+                  }}
+                  className="rounded-xl border border-slate-700 bg-slate-800/80 px-3.5 py-2 text-xs font-semibold text-slate-200 transition hover:border-slate-600 hover:text-white"
+                >
+                  {extra.flashcardNextButton}
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => handleMarkCardMastered(currentCard.id)}
+                className={`rounded-xl border px-4 py-2 text-xs font-semibold transition ${
+                  isCurrentCardMastered
+                    ? "border-emerald-500/50 bg-emerald-600/20 text-emerald-200"
+                    : "border-emerald-500/35 bg-emerald-500/10 text-emerald-200 hover:bg-emerald-500/20"
+                }`}
+              >
+                {isCurrentCardMastered
+                  ? extra.flashcardMasteredDone
+                  : extra.flashcardMasteredButton}
+              </button>
+            </div>
+          </div>
+        )}
+
+        <div className="mt-10 rounded-2xl border border-amber-500/35 bg-slate-900/75 p-5 sm:p-8">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="rounded-md bg-amber-500/15 px-2.5 py-1 text-xs font-semibold text-amber-300">
+              {extra.reviewBadge}
+            </span>
+            <span className="text-xs font-semibold text-amber-200">
+              {extra.reviewCountBadge(missedEntries.length)}
+            </span>
+          </div>
+
+          <h2 className="mt-2 text-xl font-bold text-white sm:text-2xl">
+            {extra.reviewTitle}
+          </h2>
+          <p className="mt-1.5 text-xs leading-relaxed text-slate-300 sm:text-sm">
+            {extra.reviewSubtitle}
+          </p>
+
+          {missedEntries.length === 0 ? (
+            <p className="mt-4 rounded-xl border border-emerald-500/25 bg-emerald-950/20 px-4 py-3 text-xs text-emerald-200">
+              {extra.reviewEmptyText}
+            </p>
+          ) : (
+            <div className="mt-4 space-y-3">
+              {missedEntries.map((item) => {
+                const modForItem = current.modules.find(
+                  (_, mIdx) => `${goal}-${mIdx}` === item.moduleKey
+                );
+                return (
+                  <div
+                    key={item.answerKey}
+                    className="rounded-xl border border-slate-800 bg-slate-950/85 p-4"
+                  >
+                    <p className="text-xs font-semibold text-amber-300">
+                      {item.moduleName} • #{item.qIdx + 1}
+                    </p>
+                    <p className="mt-1 text-sm font-semibold text-white">
+                      {item.quiz.question[lang]}
+                    </p>
+                    <div className="mt-2.5 grid gap-1.5">
+                      {item.quiz.options[lang].map((opt, optIdx) => (
+                        <button
+                          type="button"
+                          key={opt}
+                          onClick={() =>
+                            handleSelectAnswer(
+                              item.moduleKey,
+                              item.qIdx,
+                              optIdx,
+                              modForItem?.quizzes || []
+                            )
+                          }
+                          className={`rounded-lg border px-3.5 py-2 text-left text-xs transition ${
+                            optIdx === item.chosenOption
+                              ? "border-rose-500/60 bg-rose-950/30 text-rose-200"
+                              : "border-slate-800 bg-slate-900 text-slate-200 hover:border-indigo-500"
+                          }`}
+                        >
+                          {opt}
+                        </button>
+                      ))}
+                    </div>
+                    <p className="mt-2.5 text-xs leading-relaxed text-slate-300">
+                      {item.quiz.explanation[lang]}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        <div className="mt-10 rounded-2xl border border-indigo-500/35 bg-slate-900/75 p-5 sm:p-8">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="rounded-md bg-indigo-500/15 px-2.5 py-1 text-xs font-semibold text-indigo-300">
               {extra.analyzeBadge}
@@ -1387,10 +1873,10 @@ function RoadmapContent() {
             </span>
           </div>
 
-          <h2 className="mt-2 text-2xl font-bold text-white">
+          <h2 className="mt-2 text-xl font-bold text-white sm:text-2xl">
             {extra.analyzeTitle}
           </h2>
-          <p className="mt-1.5 text-sm leading-relaxed text-slate-300">
+          <p className="mt-1.5 text-xs leading-relaxed text-slate-300 sm:text-sm">
             {extra.analyzeSubtitle}
           </p>
 
@@ -1512,7 +1998,7 @@ function RoadmapContent() {
           )}
         </div>
 
-        <div className="mt-10 rounded-2xl border border-indigo-500/35 bg-slate-900/75 p-6 sm:p-8">
+        <div className="mt-10 rounded-2xl border border-indigo-500/35 bg-slate-900/75 p-5 sm:p-8">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="rounded-md bg-indigo-500/15 px-2.5 py-1 text-xs font-semibold text-indigo-300">
               {extra.tutorBadge}
@@ -1524,10 +2010,10 @@ function RoadmapContent() {
             </span>
           </div>
 
-          <h2 className="mt-2 text-2xl font-bold text-white">
+          <h2 className="mt-2 text-xl font-bold text-white sm:text-2xl">
             {extra.tutorTitle}
           </h2>
-          <p className="mt-1.5 text-sm leading-relaxed text-slate-300">
+          <p className="mt-1.5 text-xs leading-relaxed text-slate-300 sm:text-sm">
             {extra.tutorSubtitle}
           </p>
 
@@ -1644,13 +2130,16 @@ function RoadmapContent() {
           )}
         </div>
 
-        <div className="mt-10 rounded-2xl border border-indigo-500/35 bg-slate-900/75 p-6 sm:p-8">
+        <div
+          ref={capstoneRef}
+          className="mt-10 rounded-2xl border border-indigo-500/35 bg-slate-900/75 p-5 sm:p-8"
+        >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <span className="rounded-md bg-indigo-500/15 px-2.5 py-1 text-xs font-semibold text-indigo-300">
                 {t.capstoneBadge}
               </span>
-              <h2 className="mt-2 text-2xl font-bold text-white">
+              <h2 className="mt-2 text-xl font-bold text-white sm:text-2xl">
                 {t.capstoneTitle}
               </h2>
             </div>
@@ -1664,7 +2153,7 @@ function RoadmapContent() {
             </button>
           </div>
 
-          <p className="mt-2 text-sm leading-relaxed text-slate-300">
+          <p className="mt-2 text-xs leading-relaxed text-slate-300 sm:text-sm">
             {t.capstoneSubtitle}
           </p>
 
@@ -1755,6 +2244,19 @@ function RoadmapContent() {
           </form>
         </div>
       </section>
+
+      {/* Ekran pastida bitta asosiy tugma (Primary CTA) */}
+      <div className="sticky bottom-0 z-20 border-t border-slate-800/90 bg-slate-950/95 px-4 py-3 backdrop-blur sm:px-6">
+        <div className="mx-auto max-w-4xl">
+          <button
+            type="button"
+            onClick={handlePrimaryCtaClick}
+            className="h-12 w-full rounded-xl bg-indigo-600 px-5 text-sm font-bold text-white shadow-lg shadow-indigo-950/50 transition hover:bg-indigo-500 active:scale-[0.99]"
+          >
+            {primaryCtaLabel}
+          </button>
+        </div>
+      </div>
     </main>
   );
 }
