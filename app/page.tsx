@@ -22,6 +22,54 @@ function isLangKey(val: string | null | undefined): val is LangKey {
   return val === "uz" || val === "ru" || val === "en";
 }
 
+const homeCopy: Record<
+  LangKey,
+  {
+    badge: string;
+    title: string;
+    subtitle: string;
+    primaryNew: string;
+    primaryReturning: string;
+    secondaryCta: string;
+    myPath: string;
+    currentProgress: string;
+  }
+> = {
+  uz: {
+    badge: "AI Academy • Amaliy O‘quv Platformasi",
+    title: "Sun’iy intellektni amaliy loyihalar bilan o‘rganing",
+    subtitle:
+      "Darajangiz va maqsadingizga mos yo‘l xaritasi, qadam-baqadam mashqlar, testlar va AI Tutor yordamida tez natijaga chiqing.",
+    primaryNew: "Darajani aniqlash",
+    primaryReturning: "Yo‘limni davom ettirish",
+    secondaryCta: "Darajani qayta aniqlash",
+    myPath: "Yo‘lim",
+    currentProgress: "Joriy holat",
+  },
+  ru: {
+    badge: "AI Academy • Практическая платформа обучения",
+    title: "Изучайте ИИ на практических проектах",
+    subtitle:
+      "Персональный маршрут под вашу цель и уровень, пошаговые упражнения, тесты и AI Tutor для уверенного прогресса.",
+    primaryNew: "Пройти диагностику",
+    primaryReturning: "Продолжить мой путь",
+    secondaryCta: "Изменить цель или уровень",
+    myPath: "Мой путь",
+    currentProgress: "Текущий прогресс",
+  },
+  en: {
+    badge: "AI Academy • Hands-On Learning Platform",
+    title: "Learn AI with Practical Projects",
+    subtitle:
+      "Get a tailored roadmap for your goal and level, step-by-step exercises, quizzes, and an AI Tutor to build real skills.",
+    primaryNew: "Take Level Check",
+    primaryReturning: "Continue My Path",
+    secondaryCta: "Retake Level Check",
+    myPath: "My Path",
+    currentProgress: "Current Progress",
+  },
+};
+
 export default function HomePage() {
   const [lang, setLang] = useState<LangKey>("uz");
   const [savedGoal, setSavedGoal] = useState<GoalKey | null>(null);
@@ -76,6 +124,7 @@ export default function HomePage() {
   };
 
   const t = uiDictionaries[lang];
+  const copy = homeCopy[lang];
   const hasReturningUser = Boolean(savedGoal || completedIds.length > 0);
   const activeGoal: GoalKey = savedGoal || "ai-basics";
   const activeLevel: LevelKey = savedLevel || "beginner";
@@ -93,12 +142,8 @@ export default function HomePage() {
     : "/assessment";
 
   const primaryLabel = hasReturningUser
-    ? lang === "ru"
-      ? "Продолжить мой путь"
-      : lang === "en"
-      ? "Continue My Path"
-      : "Yo‘limni davom ettirish"
-    : t.heroCtaPrimary;
+    ? copy.primaryReturning
+    : copy.primaryNew;
 
   const goalsList: GoalKey[] = ["ai-basics", "python-ai", "automation"];
 
@@ -115,7 +160,7 @@ export default function HomePage() {
               href="/roadmap"
               className="text-slate-300 transition hover:text-white"
             >
-              {lang === "ru" ? "Мой путь" : lang === "en" ? "My Path" : "Yo‘lim"}
+              {copy.myPath}
             </Link>
             <div className="flex items-center rounded-lg border border-slate-800 bg-slate-900 p-0.5">
               {(["uz", "ru", "en"] as LangKey[]).map((item) => (
@@ -139,25 +184,21 @@ export default function HomePage() {
 
       <section className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
         <span className="inline-block rounded-full border border-indigo-500/35 bg-indigo-500/10 px-3.5 py-1 text-xs font-semibold text-indigo-300">
-          {t.heroBadge}
+          {copy.badge}
         </span>
 
         <h1 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-5xl">
-          {t.heroTitle}
+          {copy.title}
         </h1>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
-          {t.heroSubtitle}
+          {copy.subtitle}
         </p>
 
         {hasReturningUser && (
           <div className="mt-6 rounded-2xl border border-indigo-500/45 bg-slate-900/90 p-4 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-bold uppercase tracking-wider text-indigo-300">
-                {lang === "ru"
-                  ? "Текущий прогресс"
-                  : lang === "en"
-                  ? "Current Progress"
-                  : "Joriy holat"}
+                {copy.currentProgress}
               </span>
               {streakCount > 0 && (
                 <span className="rounded-lg border border-amber-500/35 bg-amber-500/10 px-2.5 py-1 text-xs font-semibold text-amber-200">
@@ -220,7 +261,7 @@ export default function HomePage() {
             href="/assessment"
             className="rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-2.5 font-semibold text-slate-200 transition hover:border-slate-700 hover:text-white"
           >
-            {t.heroCtaSecondary}
+            {copy.secondaryCta}
           </Link>
         </div>
       </section>

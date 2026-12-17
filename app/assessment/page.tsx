@@ -51,6 +51,42 @@ function readCapstoneFromStorage(): Record<string, unknown> {
   }
 }
 
+const assessmentCopy: Record<
+  LangKey,
+  {
+    title: string;
+    subtitle: string;
+    goalLabel: string;
+    levelLabel: string;
+    submitButton: string;
+  }
+> = {
+  uz: {
+    title: "Daraja va yo‘nalishni aniqlash",
+    subtitle:
+      "Sizga eng mos o‘quv yo‘l xaritasini tuzish uchun 2 qisqa qadamni bajaring.",
+    goalLabel: "Asosiy maqsadingiz",
+    levelLabel: "Hozirgi darajangiz",
+    submitButton: "Yo‘limni ko‘rish",
+  },
+  ru: {
+    title: "Определение уровня и цели",
+    subtitle:
+      "Пройдите 2 коротких шага, чтобы подобрать подходящий маршрут обучения.",
+    goalLabel: "Ваша главная цель",
+    levelLabel: "Ваш текущий уровень",
+    submitButton: "Открыть мой путь",
+  },
+  en: {
+    title: "Level & Goal Check",
+    subtitle:
+      "Complete 2 quick steps so we can tailor your learning roadmap.",
+    goalLabel: "Your primary goal",
+    levelLabel: "Your current level",
+    submitButton: "Show My Path",
+  },
+};
+
 export default function AssessmentPage() {
   const router = useRouter();
   const [lang, setLang] = useState<LangKey>("uz");
@@ -59,6 +95,7 @@ export default function AssessmentPage() {
   const [level, setLevel] = useState<LevelKey>("beginner");
 
   const t = uiDictionaries[lang];
+  const copy = assessmentCopy[lang];
 
   const syncToCloud = useCallback(
     async (
@@ -217,16 +254,16 @@ export default function AssessmentPage() {
         </div>
 
         <h1 className="mt-6 text-2xl font-extrabold tracking-tight sm:text-4xl">
-          {t.assessmentTitle}
+          {copy.title}
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-slate-400">
-          {t.assessmentSubtitle}
+          {copy.subtitle}
         </p>
 
         {step === 1 ? (
           <div className="mt-6 space-y-3">
             <p className="text-xs font-bold uppercase tracking-wider text-indigo-300">
-              {t.goalLabel}
+              {copy.goalLabel}
             </p>
             <div className="grid gap-3">
               {goalsList.map((gKey) => {
@@ -258,7 +295,7 @@ export default function AssessmentPage() {
           <div className="mt-6 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <p className="text-xs font-bold uppercase tracking-wider text-indigo-300">
-                {t.levelLabel}
+                {copy.levelLabel}
               </p>
               <button
                 type="button"
@@ -318,7 +355,7 @@ export default function AssessmentPage() {
                 : lang === "en"
                 ? "Next"
                 : "Keyingisi"
-              : t.submitAssessmentButton}
+              : copy.submitButton}
           </button>
         </div>
       </div>
