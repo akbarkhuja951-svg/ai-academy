@@ -9,110 +9,53 @@ type TutorRequestBody = {
   moduleObjective?: unknown;
 };
 
-const RATE_LIMIT_WINDOW_MS = 60_000;
-const RATE_LIMIT_MAX_REQUESTS = 12;
-const MAX_MESSAGE_LENGTH = 800;
-
-const rateLimitStore = new Map<string, { count: number; resetAt: number }>();
-
-function getClientKey(req: NextRequest): string {
-  const forwarded = req.headers.get("x-forwarded-for");
-  if (forwarded) {
-    const firstIp = forwarded.split(",")[0]?.trim();
-    if (firstIp) return firstIp;
-  }
-  const realIp = req.headers.get("x-real-ip")?.trim();
-  return realIp || "local-client";
-}
-
-function isRateLimited(clientKey: string): boolean {
-  const now = Date.now();
-  const current = rateLimitStore.get(clientKey);
-
-  if (!current || now > current.resetAt) {
-    rateLimitStore.set(clientKey, {
-      count: 1,
-      resetAt: now + RATE_LIMIT_WINDOW_MS,
-    });
-    return false;
-  }
-
-  if (current.count >= RATE_LIMIT_MAX_REQUESTS) {
-    return true;
-  }
-
-  current.count += 1;
-  return false;
-}
-
 function normalizeLang(val: unknown): TutorLang {
   if (val === "ru" || val === "en" || val === "uz") return val;
   return "uz";
 }
 
-function buildFallbackReply(
+function buildLocalFallbackReply(
   lang: TutorLang,
-  question: string,
-  moduleTitle: string,
-  hasApiKey: boolean
+  message: string,
+  moduleTitle: string
 ): string {
   if (lang === "ru") {
-    const prefix = hasApiKey
-      ? "Сервис ИИ-тьютора временно недоступен, но вот краткий разбор по вашей теме:"
-      : "Ключ `GEMINI_API_KEY` ещё не настроен в `.env.local` (работает локальный режим подсказок):";
-    return `${prefix}\n• Модуль: ${moduleTitle}\n• Ваш вопрос: «${question}»\n• Как двигаться дальше: сформулируйте конкретную задачу, укажите контекст и ограничения, а затем проверьте важные факты по надёжному источнику.`;
+    return [
+      `По теме модуля «${moduleTitle}» разберём ваш вопрос: «${message}».`,
+      "1. Разбейте задачу на чёткую цель, контекст и формат нужного ответа.",
+      "2. Проверьте конкретные факты и цифры по надёжному источнику.",
+      "3. Напишите, какой именно пример или шаг урока остался непонятным — разберём подробнее.",
+    ].join("\n");
   }
 
   if (lang === "en") {
-    const prefix = hasApiKey
-      ? "The AI Tutor service is temporarily unavailable, but here is a structured guide for your question:"
-      : "`GEMINI_API_KEY` is not configured in `.env.local` yet (running in local guidance mode):";
-    return `${prefix}\n• Module: ${moduleTitle}\n• Your question: «${question}»\n• Next step: state a clear task, add context and constraints, and verify key factual claims against a reliable source.`;
+    return [
+      `For module «${moduleTitle}», let’s break down your question: «${message}».`,
+      "1. Define a clear goal, context, and expected output format.",
+      "2. Verify specific numbers and factual claims against a reliable source.",
+      "3. Share which exact part of the lesson or example is unclear so we can focus there.",
+    ].join("\n");
   }
 
-  const prefix = hasApiKey
-    ? "AI Tutor xizmati vaqtincha javob bera olmadi, lekin mavzu bo‘yicha qisqa yo‘riqnoma:"
-    : "`.env.local` faylida `GEMINI_API_KEY` hali kiritilmagan (vaqtinchalik yo‘riqnoma rejimi ishlamoqda):";
-
-  return `${prefix}\n• Modul: ${moduleTitle}\n• Savolingiz: «${question}»\n• Keyingi qadam: vazifani aniq yozing, kontekst va cheklovlarni ko‘rsating, javobdagi faktlarni esa ishonchli manbadan tekshiring.`;
-}
-
-function buildSystemInstruction(
-  lang: TutorLang,
-  moduleTitle: string,
-  moduleObjective: string
-): string {
-  const langName =
-    lang === "ru" ? "Russian" : lang === "en" ? "English" : "Uzbek";
-
   return [
-    `You are AI Tutor for the AI Academy learning platform. Respond strictly in ${langName}.`,
-    "Keep answers clear, structured, practical, and tailored for beginners.",
-    "Never ask for or encourage sharing passwords, IDs, card numbers, or confidential data.",
-    "Remind learners to verify factual claims when needed.",
-    moduleTitle ? `Current module: ${moduleTitle}` : "",
-    moduleObjective ? `Module objective: ${moduleObjective}` : "",
-  ]
-    .filter(Boolean)
-    .join("\n");
+    `«${moduleTitle}» moduli bo‘yicha savolingizni («${message}») sodda qilib ko‘rib chiqamiz:`,
+    "1. Avval aniq maqsad, kontekst va kerakli javob formatini ajratib oling.",
+    "2. Javobdagi aniq raqam yoki faktlarni ishonchli manbadan tekshiring.",
+    "3. Aynan qaysi qism yoki misol tushunarsiz bo‘lganini yozsangiz, o‘sha joyni alohida tahlil qilib beraman.",
+  ].join("\n");
 }
 
 export async function POST(req: NextRequest) {
   try {
-    const clientKey = getClientKey(req);
-    if (isRateLimited(clientKey)) {
-      return NextResponse.json(
-        {
-          error:
-            "So‘rovlar limiti vaqtincha oshdi. Bir daqiqadan so‘ng qayta urinib ko‘ring.",
-        },
-        { status: 429 }
-      );
-    }
-
     const body = (await req.json()) as TutorRequestBody;
-    const message =
-      typeof body.message === "string" ? body.message.trim() : "";
+    const message = typeof body.message === "string" ? body.message.trim() : "";
+    const lang = normalizeLang(body.lang);
+    const moduleTitle =
+      typeof body.moduleTitle === "string" && body.moduleTitle.trim()
+        ? body.moduleTitle.trim()
+        : "AI Academy";
+    const moduleObjective =
+      typeof body.moduleObjective === "string" ? body.moduleObjective.trim() : "";
 
     if (!message) {
       return NextResponse.json(
@@ -121,28 +64,10 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (message.length > MAX_MESSAGE_LENGTH) {
-      return NextResponse.json(
-        {
-          error: `Savol uzunligi ${MAX_MESSAGE_LENGTH} belgidan oshmasligi kerak.`,
-        },
-        { status: 400 }
-      );
-    }
-
-    const lang = normalizeLang(body.lang);
-    const moduleTitle =
-      typeof body.moduleTitle === "string" && body.moduleTitle.trim()
-        ? body.moduleTitle.trim()
-        : "AI Asoslari";
-    const moduleObjective =
-      typeof body.moduleObjective === "string" ? body.moduleObjective.trim() : "";
-
     const apiKey = process.env.GEMINI_API_KEY?.trim();
     if (!apiKey) {
       return NextResponse.json({
-        reply: buildFallbackReply(lang, message, moduleTitle, false),
-        mode: "fallback",
+        reply: buildLocalFallbackReply(lang, message, moduleTitle),
       });
     }
 
@@ -151,25 +76,34 @@ export async function POST(req: NextRequest) {
       model
     )}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
+    const langInstruction =
+      lang === "ru"
+        ? "Reply in Russian."
+        : lang === "en"
+        ? "Reply in English."
+        : "Reply in natural, clear Uzbek.";
+
+    const systemPrompt = [
+      "You are a concise, practical AI Tutor inside AI Academy.",
+      langInstruction,
+      `Current module: ${moduleTitle}.`,
+      moduleObjective ? `Module objective: ${moduleObjective}.` : "",
+      "Give clear, structured, actionable explanations without fluff.",
+    ]
+      .filter(Boolean)
+      .join(" ");
+
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 15_000);
 
     try {
-      const response = await fetch(endpoint, {
+      const res = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         signal: controller.signal,
         body: JSON.stringify({
-          systemInstruction: {
-            parts: [
-              {
-                text: buildSystemInstruction(
-                  lang,
-                  moduleTitle,
-                  moduleObjective
-                ),
-              },
-            ],
+          system_instruction: {
+            parts: [{ text: systemPrompt }],
           },
           contents: [
             {
@@ -179,23 +113,24 @@ export async function POST(req: NextRequest) {
           ],
           generationConfig: {
             temperature: 0.4,
-            maxOutputTokens: 500,
+            maxOutputTokens: 600,
           },
         }),
       });
 
       clearTimeout(timeoutId);
 
-      if (!response.ok) {
+      if (!res.ok) {
         return NextResponse.json({
-          reply: buildFallbackReply(lang, message, moduleTitle, true),
-          mode: "fallback",
+          reply: buildLocalFallbackReply(lang, message, moduleTitle),
         });
       }
 
-      const data = (await response.json()) as {
+      const data = (await res.json()) as {
         candidates?: Array<{
-          content?: { parts?: Array<{ text?: string }> };
+          content?: {
+            parts?: Array<{ text?: string }>;
+          };
         }>;
       };
 
@@ -205,27 +140,18 @@ export async function POST(req: NextRequest) {
           .join("")
           .trim() || "";
 
-      if (!replyText) {
-        return NextResponse.json({
-          reply: buildFallbackReply(lang, message, moduleTitle, true),
-          mode: "fallback",
-        });
-      }
-
       return NextResponse.json({
-        reply: replyText,
-        mode: "live",
+        reply: replyText || buildLocalFallbackReply(lang, message, moduleTitle),
       });
     } catch {
       clearTimeout(timeoutId);
       return NextResponse.json({
-        reply: buildFallbackReply(lang, message, moduleTitle, true),
-        mode: "fallback",
+        reply: buildLocalFallbackReply(lang, message, moduleTitle),
       });
     }
   } catch {
     return NextResponse.json(
-      { error: "So‘rovni o‘qishda xatolik yuz berdi." },
+      { error: "So‘rov formatida xatolik yuz berdi." },
       { status: 400 }
     );
   }
